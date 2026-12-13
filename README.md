@@ -121,67 +121,25 @@ own larger limit. `--slow` forces the slow tier for everything. Results are writ
 
 ## Content by weeks
 
-Each week has a folder with a README, a notebook and the homework. Weeks marked with links also
-have an interactive page on the [course site](https://18ivan18.github.io/ArtificialIntelligence2026/), with widgets to try every algorithm, and
-from week 8 on slides and a self-check quiz.
+Each week has a folder with a README, a notebook and the homework. From week 2 on, most weeks also
+have an interactive page on the [course site](https://18ivan18.github.io/ArtificialIntelligence2026/) with widgets to try every algorithm, and from
+week 8 on slides and a self-check quiz.
 
-### 0. [Python Intro](./00_python_intro)
-
-The Python you need for the notebooks.
-
-### 1. [Uninformed (Blind) Search](./01_blind_search)
-
-BFS, DFS, uniform-cost search, iterative deepening.
-
-### 2. [Informed (Heuristic) Search](./02_informed_search)
-
-Heuristics, Greedy, A*, Weighted A*, Beam Search.
-
-[interactive notes](https://18ivan18.github.io/ArtificialIntelligence2026/02-informed-search/)
-
-### 3. [Constraint Satisfaction Problems](./03_constraint_satisfaction)
-
-Backtracking, forward checking, arc consistency, min-conflicts.
-
-[interactive notes](https://18ivan18.github.io/ArtificialIntelligence2026/03-constraint-satisfaction/)
-
-### 4. [Genetic Algorithms](./04_genetic_algorithms)
-
-Selection, crossover, mutation.
-
-[interactive notes](https://18ivan18.github.io/ArtificialIntelligence2026/04-genetic-algorithms/)
-
-### 5. [Adversarial Search and Games](./05_games)
-
-Minimax and alpha-beta pruning.
-
-### 6. [Linear and Logistic Regression](./06_linear_and_logistic_regression)
-
-Least squares, gradient descent, the sigmoid.
-
-### 7. [k-Nearest Neighbours and Model Evaluation](./07_kNN_model_evaluation)
-
-Nearest neighbours, cross-validation, evaluation metrics.
-
-[interactive notes](https://18ivan18.github.io/ArtificialIntelligence2026/07-knn-model-evaluation/)
-
-### 8. [Naive Bayes](./08_naive_bayes)
-
-Bayes’ theorem, conditional independence, smoothing, text classification.
-
-[interactive notes](https://18ivan18.github.io/ArtificialIntelligence2026/08-naive-bayes/) · [slides](https://18ivan18.github.io/ArtificialIntelligence2026/08-naive-bayes/slides/) · [quiz](https://18ivan18.github.io/ArtificialIntelligence2026/08-naive-bayes/quiz/)
-
-### 9. [Decision Trees and Ensembles](./09_decision_trees)
-
-Entropy, information gain, ID3, pruning, random forests and AdaBoost.
-
-[interactive notes](https://18ivan18.github.io/ArtificialIntelligence2026/09-decision-trees/) · [slides](https://18ivan18.github.io/ArtificialIntelligence2026/09-decision-trees/slides/) · [quiz](https://18ivan18.github.io/ArtificialIntelligence2026/09-decision-trees/quiz/)
-
-### 10. [k-Means Clustering](./10_k_means_clustering)
-
-### 11. [Neural Networks](./11_neural_networks)
-
-### 12. [Transformers and Generative Models](./12_transformers) *(additional topic)*
+| # | Topic | Covers | Notes | Slides | Quiz |
+| ---: | --- | --- | :---: | :---: | :---: |
+| 0 | [Python Intro](./00_python_intro) | The Python you need for the notebooks. |  |  |  |
+| 1 | [Uninformed (Blind) Search](./01_blind_search) | BFS, DFS, uniform-cost search, iterative deepening. |  |  |  |
+| 2 | [Informed (Heuristic) Search](./02_informed_search) | Heuristics, Greedy, A*, Weighted A*, Beam Search. | [open](https://18ivan18.github.io/ArtificialIntelligence2026/02-informed-search/) |  |  |
+| 3 | [Constraint Satisfaction Problems](./03_constraint_satisfaction) | Backtracking, forward checking, arc consistency, min-conflicts. | [open](https://18ivan18.github.io/ArtificialIntelligence2026/03-constraint-satisfaction/) |  |  |
+| 4 | [Genetic Algorithms](./04_genetic_algorithms) | Selection, crossover, mutation. | [open](https://18ivan18.github.io/ArtificialIntelligence2026/04-genetic-algorithms/) |  |  |
+| 5 | [Adversarial Search and Games](./05_games) | Minimax and alpha-beta pruning. |  |  |  |
+| 6 | [Linear and Logistic Regression](./06_linear_and_logistic_regression) | Least squares, gradient descent, the sigmoid. |  |  |  |
+| 7 | [k-Nearest Neighbours and Model Evaluation](./07_kNN_model_evaluation) | Nearest neighbours, cross-validation, evaluation metrics. | [open](https://18ivan18.github.io/ArtificialIntelligence2026/07-knn-model-evaluation/) |  |  |
+| 8 | [Naive Bayes](./08_naive_bayes) | Bayes’ theorem, conditional independence, smoothing, text classification. | [open](https://18ivan18.github.io/ArtificialIntelligence2026/08-naive-bayes/) | [open](https://18ivan18.github.io/ArtificialIntelligence2026/08-naive-bayes/slides/) | [open](https://18ivan18.github.io/ArtificialIntelligence2026/08-naive-bayes/quiz/) |
+| 9 | [Decision Trees and Ensembles](./09_decision_trees) | Entropy, information gain, ID3, pruning, random forests and AdaBoost. | [open](https://18ivan18.github.io/ArtificialIntelligence2026/09-decision-trees/) | [open](https://18ivan18.github.io/ArtificialIntelligence2026/09-decision-trees/slides/) | [open](https://18ivan18.github.io/ArtificialIntelligence2026/09-decision-trees/quiz/) |
+| 10 | [k-Means Clustering](./10_k_means_clustering) |  |  |  |  |
+| 11 | [Neural Networks](./11_neural_networks) |  |  |  |  |
+| 12 | [Transformers and Generative Models *(additional topic)*](./12_transformers) |  |  |  |  |
 
 ## Environment
 
