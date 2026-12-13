@@ -1,0 +1,348 @@
+---
+layout: ../layouts/Topic.astro
+topic: "04"
+description: Genetic algorithms from one generation of 8-queens boards to evolving a string and a picture, with selection, crossover and mutation you can run and break.
+---
+
+import OneGeneration from '../components/OneGeneration';
+import SelectionPressure from '../components/SelectionPressure';
+import CrossoverOps from '../components/CrossoverOps';
+import PermutationCrossover from '../components/PermutationCrossover';
+import EvolveString from '../components/EvolveString';
+import { StringSettings } from '../components/StringSettings';
+import QueensEvolve from '../components/QueensEvolve';
+import EvolvePicture from '../components/EvolvePicture';
+
+Last week ended with min-conflicts: start from a complete guess and repair it. That is local search
+with a population of one. A genetic algorithm keeps a whole population of guesses, lets the better
+ones have more children, and builds the next generation by **combining** pairs of them rather than
+by tweaking one.
+
+That combination step, crossover, is the only real novelty. Everything else is hill climbing with
+more bookkeeping, and most of this page is about the bookkeeping: how hard to push toward the fit,
+how to combine two parents without breaking them, and how much noise to add so the population does
+not stop moving.
+
+## What a genetic algorithm is
+
+A population of **individuals**, each encoding a candidate solution as a string of **genes**.
+Score them with a **fitness** function, let the fitter ones reproduce, and repeat:
+
+```text
+start with a random population
+repeat until good enough, or out of patience:
+    score every individual with the fitness function
+    choose parents, favouring the fitter ones          (selection)
+    combine each pair into two children                (crossover)
+    perturb the children slightly                      (mutation)
+    the children, plus the best few parents, become the next generation
+```
+
+There is no natural point at which it is finished, so the stopping rule has to be supplied: a
+fitness good enough to accept, a budget of generations, or a number of generations without
+improvement. The last is usually the most useful, because it stops when the population has run out
+of ideas rather than after an arbitrary count.
+
+Seen from the informed-search week, this is a **stochastic beam search with a recombination
+step**: it keeps $k$ states, but generates successors from *pairs* of them. Make every child out of a single parent and
+that is exactly what is left.
+
+Nearly every decision in a GA is one of these, and they are what you tune when it does not work:
+
+| choice | what it is | in the seminar |
+|---|---|---|
+| representation | what a gene is: a letter, a row number, a pixel, a city | string, list, array |
+| population size | how many individuals per generation | 100 to 200 |
+| selection | how parents are picked | tournament, $k = 3$ |
+| mixing number | how many parents make a child | 2 |
+| crossover | how two parents are combined | one-point, uniform |
+| mutation rate | how often each gene is perturbed | 0.002 to 0.05 |
+| replacement | what survives into the next generation | children plus 2 to 5 elite |
+
+## Fitness
+
+The one function you must supply, and the one that decides whether any of this works. It maps an
+individual to a number, higher being better. Two practical points:
+
+- **It is evaluated constantly**, population size times generations at the least. If it is
+  expensive, nothing else you tune matters.
+- **It must be graded, not binary.** A fitness that answers "is this the answer" gives the search
+  nothing to climb; one that answers "how close is this" gives it a slope. Counting letters that
+  match a target string is a good fitness. Comparing the whole string for equality is a useless one,
+  and the engine below lets you watch it fail.
+
+For 8-queens the individual is eight digits, the row of the queen in each column, and the fitness is
+the number of **non-attacking pairs**: $\binom{8}{2} = 28$ for a solution. Here is one generation of
+the README's example. Pick two parents and a crossover point, then mutate the first child:
+
+<OneGeneration client:visible />
+
+With the README's choice, crossing `77732721` and `74210672` after gene 3 gives children of fitness
+19 and 21: both beat the worse parent, neither beats the better one. That is normal. Crossover is not
+an improvement operator but a recombination operator, and it pays off over generations rather than
+in any one step. The suggested mutation, column 5 to row 1, makes the child *worse*, 19 to 18, which
+is also normal: most mutations hurt. Mutation earns its place by occasionally producing a gene nobody
+in the population had, not by improving individuals on average.
+
+## Selection
+
+Selection decides how strongly the fitter individuals are favoured, its **selection pressure**. Too
+little and the search drifts; too much and the population collapses onto its first good idea.
+
+**Fitness-proportionate**, or roulette wheel: the chance of being picked is the individual's share of
+the total fitness,
+
+$$
+P(i) = \frac{f_i}{\sum_j f_j}
+$$
+
+Simple, with two well-known faults: one very fit individual can take over the population early, and
+once everyone is nearly equal the pressure vanishes. It also needs non-negative fitness, so the
+picture problem below, whose fitness is a negative error, could not use it without shifting.
+
+**Tournament**: pick $k$ individuals at random and return the best of them. This is the seminar's
+`select`, with `random.sample`, so the $k$ are distinct. Only rank matters, and the chance that the
+individual ranked $i$ (from 1, the best) wins is
+
+$$
+P(i) = \binom{n - i}{k - 1} \Big/ \binom{n}{k}
+$$
+
+the number of tournaments it wins, those whose other $k - 1$ members are all ranked below it, over
+the number of tournaments. $k$ is the whole tuning knob: $k = 1$ is a random pick and applies no
+pressure at all; $k = n$ always returns the best.
+
+**Rank**: sort the population and select on position rather than score. With linear ranking, the
+best of $n$ gets weight $n$ and the worst weight 1, so $P(i) = \frac{2(n - i + 1)}{n(n + 1)}$.
+Immune to the scale of the fitness, so one outlier cannot take over.
+
+Switch between them, and try the two populations that break the roulette wheel. The bars are the
+exact probabilities above; the marks are a thousand actual draws.
+
+<SelectionPressure client:visible />
+
+Note what the last two populations do to roulette and leave untouched everywhere else: tournament and
+rank only ever compare individuals, so multiplying the best fitness by ten or adding a thousand to
+everyone changes nothing for them.
+
+## Crossover
+
+Given two parents, produce two children that inherit from both. Whatever the operator, **a gene
+must stay in the position it came from**. A gene does not mean "the letter e", it means "the letter
+at position 2", and an operator that moves genes about throws that information away.
+
+- **One-point**: cut both parents at the same position and swap the tails,
+  `mother[:i] + father[i:]` and `father[:i] + mother[i:]`.
+- **Two-point**: two cuts, swap the middle. One-point can never put a parent's first and last
+  genes into the same child; two-point can.
+- **Uniform**: a random mask decides, gene by gene, which parent contributes. No positional bias at
+  all, and the most disruptive: it happily breaks up a run of genes that belonged together.
+- **Arithmetic**, for real-valued genes: blend instead of choosing,
+  $\text{child} = \alpha \cdot \text{mother} + (1 - \alpha) \cdot \text{father}$.
+
+The last option below is the one the seminar warns about: `mother[i:] + father[:i]`, which has the
+right length and the right letters, and has moved almost all of them.
+
+<CrossoverOps client:visible />
+
+Arithmetic crossover only ever produces points on the segment between the parents, so on its own it
+can never leave the region the population already covers. That keeps it stable and makes it
+explore poorly; pair it with a mutation that can step outside. And at $\alpha = 0.5$ both children
+are the same point, so half the offspring are wasted.
+
+### Crossover for permutations
+
+When every value must appear exactly once (a tour, a schedule, an ordering), every operator above
+breaks the individual: cut `1 2 3 4` and `4 3 2 1` anywhere and you get repeats and omissions. The
+homework's travelling salesman is exactly this case, and the README gives two standard repairs.
+
+**Partially-mapped (PMX)**: swap a segment, then fix the duplicates outside it with the mapping the
+two segments define. A value outside the segment is copied from the other parent unless it is
+already taken, in which case you follow the mapping until you reach one that is free.
+
+**Cycle (CX)**: follow cycles of positions between the parents (look up parent 2's value in
+parent 1, jump there, repeat until back at the start) and take each whole cycle from one parent or
+the other, alternately.
+
+Both start on the README's examples. Step through them, move the PMX segment, or try random parents:
+
+<PermutationCrossover client:visible />
+
+The difference is in what each child keeps. In a CX child every value sits at a position one of its
+parents had it at, with no exceptions. A PMX child keeps one parent's segment in place and as much of
+the other parent's positions as it can, and the values reached through the mapping are the ones that
+had to move.
+
+| encoding | crossover |
+|---|---|
+| binary or fixed alphabet | one-point, two-point, uniform |
+| permutation | PMX, cycle |
+| real-valued | arithmetic |
+
+## Mutation
+
+Crossover can only rearrange genes that are already somewhere in the population. Once every
+individual has the same letter in some position, no amount of crossover will ever change it.
+Mutation is the only thing that can.
+
+- **Bit flip** and **random resetting**: each gene is replaced, with some small probability, by a
+  random legal value. The seminar's `mutate_string` and `mutate_array` do this.
+- **Swap**, **scramble**, **inversion**: exchange two positions, shuffle a slice, reverse a slice.
+  These keep a permutation a permutation, which resetting does not.
+- **Gaussian**: for real-valued genes, add a small normally distributed nudge rather than a fresh
+  value.
+
+| encoding | starting rate |
+|---|---|
+| binary or fixed alphabet | $1/L$, for $L$ genes: about one change per child |
+| real-valued | $1/n$, for $n$ variables |
+| permutation | lower, around 0.01 to 0.05 |
+
+The rate is the knob that matters most after population size. Too low and the population converges
+and stops; too high and it stops being a search and becomes a random walk. An **adaptive** rate ties
+it to the population's diversity: when everyone starts to look the same, raise it.
+
+## Elitism and replacement
+
+**Elitism** copies the best few individuals into the next generation untouched. It guarantees the
+best fitness never gets worse, which is worth having, since crossover and mutation are perfectly
+capable of destroying the best solution found so far. Keep it small; too much collapses diversity.
+**Culling** discards everyone below a threshold before selecting, cheaper and less diverse.
+
+The seminar's engine is **generational**: it replaces the whole population at once. A
+**steady-state** GA instead makes one or two children at a time and puts them straight back,
+displacing the worst. It converges faster, keeps less diversity, and is the easier of the two when
+fitness is expensive.
+
+Elitism, culling and strong selection all push toward converging; mutation pushes toward exploring.
+A GA that is not working is usually badly balanced between the two.
+
+## The engine at work: evolving a string
+
+The seminar's first problem: evolve `the university of sofia` from random letters. Fitness is the
+number of positions that already match, so a solution scores 23. The engine, the tournament, the
+one-point crossover and the mutation are the notebook's, and so are the random numbers: the site
+reproduces Python's `random` module, so seed 0 with the tuned settings gives the notebook's run
+letter for letter, solved at generation 50.
+
+The presets are the seminar's "things to try". Each one breaks the search in a different way, and the
+curve shows which:
+
+<EvolveString client:visible />
+
+Read the curves together. **Best** is what the notebook plots. **Mean** shows whether the whole
+population is moving or just its elite. **Diversity** is how many positions two random members differ
+on: it starts around 22 of 23 and has to fall, since a solved population agrees, but if it reaches
+zero before the best reaches 23, the search is over. With no mutation it is gone within a few dozen
+generations; at 0.5 it never falls at all.
+
+The same runs as a table, all at seed 0 with 120 individuals and up to 400 generations. The first four
+rows are the notebook's last cell, with the same numbers:
+
+<StringSettings />
+
+The last column is the case for elitism. Without it the best fitness is no longer monotone; it can
+drop between generations, and does.
+
+### Schemas
+
+A **schema** is a pattern with some positions left open: `the********************` describes every
+string that starts with `the`, and the strings matching it are its **instances**. The argument for
+crossover is that good solutions are built from blocks that are good in themselves. If a schema's
+instances are fitter than average, selection gives them more children and their number grows from
+generation to generation; crossover then lets a good block found in one individual meet a different
+good block found in another.
+
+Pick a schema in the widget above and watch its share of the population: near zero at the start, since
+a random string starts with `the` once in about 20,000, then a climb to almost everyone once the block
+has been found.
+
+The caveat: **this only works if the representation keeps related genes close together.** One-point
+crossover rarely cuts between neighbours, so a block of adjacent genes usually survives it. Shuffle
+the positions of the encoding at random and the blocks are scattered, so crossover cuts them as often
+as not.
+
+## Eight queens
+
+The same engine on last week's problem, with the seminar's settings: 100 boards, mutation 0.05, seed 1,
+which solves it at generation 8.
+
+<QueensEvolve client:visible />
+
+Now run all hundred seeds. With the seminar's settings 70 of them solve it, at a median of 14
+generations, about 1,400 boards evaluated. The other 30 all end the same way: stuck at 27, one
+attacking pair, from around generation 10 onwards, often with half the population an identical copy
+of that one board. A near-miss is a local maximum: fixing the last pair usually means moving several
+queens at once, which one-point crossover between copies of the same board cannot do, and mutation at
+0.05 rarely manages either.
+
+Compare week 3: backtracking with forward checking places the eight queens in 86 assignments, every
+time, and when it stops it has proved its answer. On a problem a CSP technique can state, the CSP
+technique wins.
+
+## Evolving a picture
+
+The seminar's third problem. An individual is a whole image, one gene per colour channel per pixel,
+and fitness is the negative squared error against the target. The settings are the notebook's:
+uniform crossover, random-reset mutation at 0.002, 200 individuals, 5 elite, 1200 generations. It
+plateaus well short of the target, and further short the more genes there are, just as the notebook's
+table says.
+
+The tempting explanation is that uniform crossover tears neighbouring pixels apart. Try it: switch to
+**2-D block** crossover, which swaps a whole rectangle and so keeps neighbours together.
+
+<EvolvePicture client:visible />
+
+Block crossover does *worse*, not better, and no crossover at all does worse still. Running the
+notebook's own engine in Python at 24 × 24 gives the same picture:
+
+| crossover | mutation | rate | RMSE at 24 × 24 | at 64 × 41 |
+|---|---|---:|---:|---:|
+| uniform | random reset | 0.002 | 28.6 | 63.9 |
+| 2-D block | random reset | 0.002 | 43.1 | |
+| one-point | random reset | 0.002 | 42.1 | |
+| none | random reset | 0.002 | 59.0 | |
+| uniform | Gaussian, σ = 12 | 0.002 | 7.3 | 60.6 |
+| uniform | Gaussian, σ = 12 | 0.02 | 8.0 | 24.8 |
+
+The reason is in the fitness. The squared error is a **sum over pixels**: each gene's contribution
+does not depend on any other gene. There are no blocks that are good together, so there is nothing for
+crossover to break, and the operator that mixes most freely is the best one. Uniform crossover lets
+every gene come from either parent on its own, so a child can collect the good genes of both wherever
+they are; block crossover can only take whole rectangles, good genes and bad ones together.
+
+What stops the search is the mutation. Once the picture is roughly right, replacing a gene with a fresh
+random value from 0 to 255 almost always moves it further from the target, so nearly every mutation
+is harmful, and at 7,872 genes each child carries about 16 of them. Small Gaussian nudges are mostly
+small improvements or small losses instead of large losses, and the same engine gets several times
+closer.
+
+So the lesson is still **representation**, but in the full sense: the encoding and the operators that
+act on it. A mutation that ignores what a gene means (that 200 is close to 201 and far from 3) costs
+more than any choice of crossover.
+
+## When a genetic algorithm is the right tool
+
+They are easy to write, easy to get running, and easy to be disappointed by.
+
+**Good when** the search space is large and poorly understood, the fitness is meaningful but has no
+gradient you could follow, good partial solutions combine into good whole ones, and a decent answer
+will do.
+
+**Bad when** something better applies. If the problem is a CSP, last week's techniques beat a GA
+comfortably, as eight queens just showed. If fitness is expensive, the constant evaluation is
+crippling. If solutions do not decompose into parts that can be recombined, crossover is noise and
+hill climbing with restarts does as well.
+
+A GA never proves anything. It cannot tell you it has found the optimum, or that none exists.
+
+| | keeps | moves by | gets stuck |
+|---|---|---|---|
+| Hill climbing | one state | the best neighbour | at a local maximum |
+| Simulated annealing | one state | a random neighbour, sometimes worse | escapes, given a slow enough schedule |
+| Min-conflicts | one assignment | repairing a conflicted variable | on plateaus; needs restarts |
+| Stochastic beam search | $k$ states | successors of each | when diversity collapses |
+| **Genetic algorithm** | $k$ states | **combining pairs**, then perturbing | converges early without mutation |
+
+Every one of these can settle somewhere that is not the answer, and every knob on this page is a
+different way of paying to avoid it.

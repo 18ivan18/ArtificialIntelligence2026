@@ -1,0 +1,39 @@
+---
+/* The properties of one search algorithm as a row of cards: complete, cost-optimal, time, space and
+   what the frontier is. Static HTML, no JavaScript. "Yes"/"No" get a colour and a word, never colour alone. */
+interface Props {
+  complete: string;
+  completeNote?: string;
+  optimal: string;
+  optimalNote?: string;
+  time: string;
+  timeNote?: string;
+  space: string;
+  spaceNote?: string;
+  frontier: string;
+  frontierNote?: string;
+}
+const p = Astro.props;
+// "O(b^m)" and "b^(1+x)" → real superscripts. Values are our own literals, so set:html is safe here.
+const sup = (v: string) => v.replace(/\^\(([^)]+)\)|\^([A-Za-z0-9]+)/g, (_, a, b) => `<sup>${a ?? b}</sup>`);
+const tone = (v: string) => (/^yes/i.test(v) ? 'yes' : /^no/i.test(v) ? 'no' : 'maybe');
+const cards = [
+  { label: 'Complete?', value: p.complete, note: p.completeNote, tone: tone(p.complete) },
+  { label: 'Cost optimal?', value: p.optimal, note: p.optimalNote, tone: tone(p.optimal) },
+  { label: 'Time', value: p.time, note: p.timeNote, tone: 'plain' },
+  { label: 'Space', value: p.space, note: p.spaceNote, tone: 'plain' },
+  { label: 'Frontier', value: p.frontier, note: p.frontierNote, tone: 'plain' },
+];
+---
+
+<dl class="props">
+  {cards.map((c) => (
+    <div class={`prop ${c.tone}`}>
+      <dt>{c.label}</dt>
+      <dd>
+        <span class="prop-value" set:html={sup(c.value)} />
+        {c.note && <span class="prop-note">{c.note}</span>}
+      </dd>
+    </div>
+  ))}
+</dl>

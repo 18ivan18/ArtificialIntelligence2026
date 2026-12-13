@@ -1,0 +1,1796 @@
+{
+ "greedy|Arad": {
+  "path": [
+   "Arad",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ],
+  "cost": 450,
+  "order": [
+   "Arad",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ]
+ },
+ "astar|Arad": {
+  "path": [
+   "Arad",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 418,
+  "order": [
+   "Arad",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Fagaras",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "ucs|Arad": {
+  "path": [
+   "Arad",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 418,
+  "order": [
+   "Arad",
+   "Zerind",
+   "Timisoara",
+   "Sibiu",
+   "Oradea",
+   "Rimnicu Vilcea",
+   "Lugoj",
+   "Fagaras",
+   "Mehadia",
+   "Pitesti",
+   "Craiova",
+   "Drobeta",
+   "Bucharest"
+  ]
+ },
+ "beam:1|Arad": {
+  "path": [
+   "Arad",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ],
+  "cost": 450,
+  "order": [
+   "Arad",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ]
+ },
+ "beam:2|Arad": {
+  "path": [
+   "Arad",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ],
+  "cost": 450,
+  "order": [
+   "Arad",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ]
+ },
+ "beam:3|Arad": {
+  "path": [
+   "Arad",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ],
+  "cost": 450,
+  "order": [
+   "Arad",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ]
+ },
+ "weighted:1.1|Arad": {
+  "path": [
+   "Arad",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 418,
+  "order": [
+   "Arad",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "weighted:1.2|Arad": {
+  "path": [
+   "Arad",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ],
+  "cost": 450,
+  "order": [
+   "Arad",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ]
+ },
+ "weighted:1.5|Arad": {
+  "path": [
+   "Arad",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ],
+  "cost": 450,
+  "order": [
+   "Arad",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ]
+ },
+ "weighted:2.0|Arad": {
+  "path": [
+   "Arad",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ],
+  "cost": 450,
+  "order": [
+   "Arad",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ]
+ },
+ "weighted:5.0|Arad": {
+  "path": [
+   "Arad",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ],
+  "cost": 450,
+  "order": [
+   "Arad",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ]
+ },
+ "mbastar:1|Arad": {
+  "path": [
+   "Arad",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 418,
+  "order": [
+   "Arad",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "mbastar:2|Arad": {
+  "path": [
+   "Arad",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 418,
+  "order": [
+   "Arad",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Fagaras",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "mbastar:3|Arad": {
+  "path": [
+   "Arad",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 418,
+  "order": [
+   "Arad",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Fagaras",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "greedy|Timisoara": {
+  "path": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Drobeta",
+   "Craiova",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 615,
+  "order": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Drobeta",
+   "Craiova",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "astar|Timisoara": {
+  "path": [
+   "Timisoara",
+   "Arad",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 536,
+  "order": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Arad",
+   "Drobeta",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Fagaras",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "ucs|Timisoara": {
+  "path": [
+   "Timisoara",
+   "Arad",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 536,
+  "order": [
+   "Timisoara",
+   "Lugoj",
+   "Arad",
+   "Mehadia",
+   "Zerind",
+   "Drobeta",
+   "Sibiu",
+   "Oradea",
+   "Rimnicu Vilcea",
+   "Fagaras",
+   "Craiova",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "beam:1|Timisoara": {
+  "path": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Drobeta",
+   "Craiova",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 615,
+  "order": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Drobeta",
+   "Craiova",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "beam:2|Timisoara": {
+  "path": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Drobeta",
+   "Craiova",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 615,
+  "order": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Drobeta",
+   "Craiova",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "beam:3|Timisoara": {
+  "path": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Drobeta",
+   "Craiova",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 615,
+  "order": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Drobeta",
+   "Craiova",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "weighted:1.1|Timisoara": {
+  "path": [
+   "Timisoara",
+   "Arad",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 536,
+  "order": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Arad",
+   "Drobeta",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "weighted:1.2|Timisoara": {
+  "path": [
+   "Timisoara",
+   "Arad",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ],
+  "cost": 568,
+  "order": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Drobeta",
+   "Arad",
+   "Sibiu",
+   "Craiova",
+   "Fagaras",
+   "Bucharest"
+  ]
+ },
+ "weighted:1.5|Timisoara": {
+  "path": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Drobeta",
+   "Craiova",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 615,
+  "order": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Drobeta",
+   "Craiova",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "weighted:2.0|Timisoara": {
+  "path": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Drobeta",
+   "Craiova",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 615,
+  "order": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Drobeta",
+   "Craiova",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "weighted:5.0|Timisoara": {
+  "path": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Drobeta",
+   "Craiova",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 615,
+  "order": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Drobeta",
+   "Craiova",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "mbastar:1|Timisoara": {
+  "path": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Drobeta",
+   "Craiova",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 615,
+  "order": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Drobeta",
+   "Craiova",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "mbastar:2|Timisoara": {
+  "path": [
+   "Timisoara",
+   "Arad",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 536,
+  "order": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Arad",
+   "Drobeta",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Fagaras",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "mbastar:3|Timisoara": {
+  "path": [
+   "Timisoara",
+   "Arad",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 536,
+  "order": [
+   "Timisoara",
+   "Lugoj",
+   "Mehadia",
+   "Arad",
+   "Drobeta",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Fagaras",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "greedy|Oradea": {
+  "path": [
+   "Oradea",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ],
+  "cost": 461,
+  "order": [
+   "Oradea",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ]
+ },
+ "astar|Oradea": {
+  "path": [
+   "Oradea",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 429,
+  "order": [
+   "Oradea",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Fagaras",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "ucs|Oradea": {
+  "path": [
+   "Oradea",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 429,
+  "order": [
+   "Oradea",
+   "Zerind",
+   "Arad",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Fagaras",
+   "Timisoara",
+   "Pitesti",
+   "Lugoj",
+   "Craiova",
+   "Bucharest"
+  ]
+ },
+ "beam:1|Oradea": {
+  "path": [
+   "Oradea",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ],
+  "cost": 461,
+  "order": [
+   "Oradea",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ]
+ },
+ "beam:2|Oradea": {
+  "path": [
+   "Oradea",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ],
+  "cost": 461,
+  "order": [
+   "Oradea",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ]
+ },
+ "beam:3|Oradea": {
+  "path": [
+   "Oradea",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ],
+  "cost": 461,
+  "order": [
+   "Oradea",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ]
+ },
+ "weighted:1.1|Oradea": {
+  "path": [
+   "Oradea",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 429,
+  "order": [
+   "Oradea",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "weighted:1.2|Oradea": {
+  "path": [
+   "Oradea",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ],
+  "cost": 461,
+  "order": [
+   "Oradea",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ]
+ },
+ "weighted:1.5|Oradea": {
+  "path": [
+   "Oradea",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ],
+  "cost": 461,
+  "order": [
+   "Oradea",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ]
+ },
+ "weighted:2.0|Oradea": {
+  "path": [
+   "Oradea",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ],
+  "cost": 461,
+  "order": [
+   "Oradea",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ]
+ },
+ "weighted:5.0|Oradea": {
+  "path": [
+   "Oradea",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ],
+  "cost": 461,
+  "order": [
+   "Oradea",
+   "Sibiu",
+   "Fagaras",
+   "Bucharest"
+  ]
+ },
+ "mbastar:1|Oradea": {
+  "path": [
+   "Oradea",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 429,
+  "order": [
+   "Oradea",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "mbastar:2|Oradea": {
+  "path": [
+   "Oradea",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 429,
+  "order": [
+   "Oradea",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Fagaras",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "mbastar:3|Oradea": {
+  "path": [
+   "Oradea",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Pitesti",
+   "Bucharest"
+  ],
+  "cost": 429,
+  "order": [
+   "Oradea",
+   "Sibiu",
+   "Rimnicu Vilcea",
+   "Fagaras",
+   "Pitesti",
+   "Bucharest"
+  ]
+ },
+ "greedy|Neamt": {
+  "path": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ],
+  "cost": 406,
+  "order": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ]
+ },
+ "astar|Neamt": {
+  "path": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ],
+  "cost": 406,
+  "order": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ]
+ },
+ "ucs|Neamt": {
+  "path": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ],
+  "cost": 406,
+  "order": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ]
+ },
+ "beam:1|Neamt": {
+  "path": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ],
+  "cost": 406,
+  "order": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ]
+ },
+ "beam:2|Neamt": {
+  "path": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ],
+  "cost": 406,
+  "order": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ]
+ },
+ "beam:3|Neamt": {
+  "path": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ],
+  "cost": 406,
+  "order": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ]
+ },
+ "weighted:1.1|Neamt": {
+  "path": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ],
+  "cost": 406,
+  "order": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ]
+ },
+ "weighted:1.2|Neamt": {
+  "path": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ],
+  "cost": 406,
+  "order": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ]
+ },
+ "weighted:1.5|Neamt": {
+  "path": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ],
+  "cost": 406,
+  "order": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ]
+ },
+ "weighted:2.0|Neamt": {
+  "path": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ],
+  "cost": 406,
+  "order": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ]
+ },
+ "weighted:5.0|Neamt": {
+  "path": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ],
+  "cost": 406,
+  "order": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ]
+ },
+ "mbastar:1|Neamt": {
+  "path": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ],
+  "cost": 406,
+  "order": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ]
+ },
+ "mbastar:2|Neamt": {
+  "path": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ],
+  "cost": 406,
+  "order": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ]
+ },
+ "mbastar:3|Neamt": {
+  "path": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ],
+  "cost": 406,
+  "order": [
+   "Neamt",
+   "Iasi",
+   "Vaslui",
+   "Urziceni",
+   "Bucharest"
+  ]
+ },
+ "_extra": {
+  "hill": {
+   "Arad": {
+    "path": [
+     "Arad",
+     "Sibiu",
+     "Fagaras",
+     "Bucharest"
+    ],
+    "cost": 450
+   },
+   "Bucharest": {
+    "path": [
+     "Bucharest"
+    ],
+    "cost": 0
+   },
+   "Craiova": {
+    "path": [
+     "Craiova",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 239
+   },
+   "Drobeta": {
+    "path": [
+     "Drobeta",
+     "Craiova",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 359
+   },
+   "Eforie": {
+    "path": [
+     "Eforie",
+     "Hirsova",
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 269
+   },
+   "Fagaras": {
+    "path": [
+     "Fagaras",
+     "Bucharest"
+    ],
+    "cost": 211
+   },
+   "Giurgiu": {
+    "path": [
+     "Giurgiu",
+     "Bucharest"
+    ],
+    "cost": 90
+   },
+   "Hirsova": {
+    "path": [
+     "Hirsova",
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 183
+   },
+   "Iasi": {
+    "path": [
+     "Iasi",
+     "Vaslui",
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 319
+   },
+   "Lugoj": {
+    "path": [
+     "Lugoj",
+     "Mehadia"
+    ],
+    "cost": 70
+   },
+   "Mehadia": {
+    "path": [
+     "Mehadia"
+    ],
+    "cost": 0
+   },
+   "Neamt": {
+    "path": [
+     "Neamt",
+     "Iasi",
+     "Vaslui",
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 406
+   },
+   "Oradea": {
+    "path": [
+     "Oradea",
+     "Sibiu",
+     "Fagaras",
+     "Bucharest"
+    ],
+    "cost": 461
+   },
+   "Pitesti": {
+    "path": [
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 101
+   },
+   "Rimnicu Vilcea": {
+    "path": [
+     "Rimnicu Vilcea",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 198
+   },
+   "Sibiu": {
+    "path": [
+     "Sibiu",
+     "Fagaras",
+     "Bucharest"
+    ],
+    "cost": 310
+   },
+   "Timisoara": {
+    "path": [
+     "Timisoara",
+     "Lugoj",
+     "Mehadia"
+    ],
+    "cost": 181
+   },
+   "Urziceni": {
+    "path": [
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 85
+   },
+   "Vaslui": {
+    "path": [
+     "Vaslui",
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 227
+   },
+   "Zerind": {
+    "path": [
+     "Zerind",
+     "Arad",
+     "Sibiu",
+     "Fagaras",
+     "Bucharest"
+    ],
+    "cost": 525
+   }
+  },
+  "ida": {
+   "Arad": {
+    "path": [
+     "Arad",
+     "Sibiu",
+     "Rimnicu Vilcea",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 418,
+    "rounds": 6,
+    "expansions": 20
+   },
+   "Bucharest": {
+    "path": [
+     "Bucharest"
+    ],
+    "cost": 0,
+    "rounds": 1,
+    "expansions": 0
+   },
+   "Craiova": {
+    "path": [
+     "Craiova",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 239,
+    "rounds": 3,
+    "expansions": 5
+   },
+   "Drobeta": {
+    "path": [
+     "Drobeta",
+     "Craiova",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 359,
+    "rounds": 5,
+    "expansions": 14
+   },
+   "Eforie": {
+    "path": [
+     "Eforie",
+     "Hirsova",
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 269,
+    "rounds": 4,
+    "expansions": 9
+   },
+   "Fagaras": {
+    "path": [
+     "Fagaras",
+     "Bucharest"
+    ],
+    "cost": 211,
+    "rounds": 2,
+    "expansions": 2
+   },
+   "Giurgiu": {
+    "path": [
+     "Giurgiu",
+     "Bucharest"
+    ],
+    "cost": 90,
+    "rounds": 2,
+    "expansions": 2
+   },
+   "Hirsova": {
+    "path": [
+     "Hirsova",
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 183,
+    "rounds": 3,
+    "expansions": 5
+   },
+   "Iasi": {
+    "path": [
+     "Iasi",
+     "Vaslui",
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 319,
+    "rounds": 4,
+    "expansions": 9
+   },
+   "Lugoj": {
+    "path": [
+     "Lugoj",
+     "Mehadia",
+     "Drobeta",
+     "Craiova",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 504,
+    "rounds": 7,
+    "expansions": 27
+   },
+   "Mehadia": {
+    "path": [
+     "Mehadia",
+     "Drobeta",
+     "Craiova",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 434,
+    "rounds": 6,
+    "expansions": 20
+   },
+   "Neamt": {
+    "path": [
+     "Neamt",
+     "Iasi",
+     "Vaslui",
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 406,
+    "rounds": 5,
+    "expansions": 14
+   },
+   "Oradea": {
+    "path": [
+     "Oradea",
+     "Sibiu",
+     "Rimnicu Vilcea",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 429,
+    "rounds": 6,
+    "expansions": 20
+   },
+   "Pitesti": {
+    "path": [
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 101,
+    "rounds": 2,
+    "expansions": 2
+   },
+   "Rimnicu Vilcea": {
+    "path": [
+     "Rimnicu Vilcea",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 198,
+    "rounds": 3,
+    "expansions": 5
+   },
+   "Sibiu": {
+    "path": [
+     "Sibiu",
+     "Rimnicu Vilcea",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 278,
+    "rounds": 5,
+    "expansions": 14
+   },
+   "Timisoara": {
+    "path": [
+     "Timisoara",
+     "Arad",
+     "Sibiu",
+     "Rimnicu Vilcea",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 536,
+    "rounds": 10,
+    "expansions": 51
+   },
+   "Urziceni": {
+    "path": [
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 85,
+    "rounds": 2,
+    "expansions": 2
+   },
+   "Vaslui": {
+    "path": [
+     "Vaslui",
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 227,
+    "rounds": 3,
+    "expansions": 5
+   },
+   "Zerind": {
+    "path": [
+     "Zerind",
+     "Arad",
+     "Sibiu",
+     "Rimnicu Vilcea",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 493,
+    "rounds": 9,
+    "expansions": 42
+   }
+  },
+  "rbfs": {
+   "Arad": {
+    "path": [
+     "Arad",
+     "Sibiu",
+     "Rimnicu Vilcea",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 418,
+    "expansions": 6
+   },
+   "Bucharest": {
+    "path": [
+     "Bucharest"
+    ],
+    "cost": 0,
+    "expansions": 0
+   },
+   "Craiova": {
+    "path": [
+     "Craiova",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 239,
+    "expansions": 2
+   },
+   "Drobeta": {
+    "path": [
+     "Drobeta",
+     "Craiova",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 359,
+    "expansions": 5
+   },
+   "Eforie": {
+    "path": [
+     "Eforie",
+     "Hirsova",
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 269,
+    "expansions": 3
+   },
+   "Fagaras": {
+    "path": [
+     "Fagaras",
+     "Bucharest"
+    ],
+    "cost": 211,
+    "expansions": 1
+   },
+   "Giurgiu": {
+    "path": [
+     "Giurgiu",
+     "Bucharest"
+    ],
+    "cost": 90,
+    "expansions": 1
+   },
+   "Hirsova": {
+    "path": [
+     "Hirsova",
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 183,
+    "expansions": 2
+   },
+   "Iasi": {
+    "path": [
+     "Iasi",
+     "Vaslui",
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 319,
+    "expansions": 3
+   },
+   "Lugoj": {
+    "path": [
+     "Lugoj",
+     "Mehadia",
+     "Drobeta",
+     "Craiova",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 504,
+    "expansions": 9
+   },
+   "Mehadia": {
+    "path": [
+     "Mehadia",
+     "Drobeta",
+     "Craiova",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 434,
+    "expansions": 5
+   },
+   "Neamt": {
+    "path": [
+     "Neamt",
+     "Iasi",
+     "Vaslui",
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 406,
+    "expansions": 4
+   },
+   "Oradea": {
+    "path": [
+     "Oradea",
+     "Sibiu",
+     "Rimnicu Vilcea",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 429,
+    "expansions": 6
+   },
+   "Pitesti": {
+    "path": [
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 101,
+    "expansions": 1
+   },
+   "Rimnicu Vilcea": {
+    "path": [
+     "Rimnicu Vilcea",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 198,
+    "expansions": 2
+   },
+   "Sibiu": {
+    "path": [
+     "Sibiu",
+     "Rimnicu Vilcea",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 278,
+    "expansions": 5
+   },
+   "Timisoara": {
+    "path": [
+     "Timisoara",
+     "Arad",
+     "Sibiu",
+     "Rimnicu Vilcea",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 536,
+    "expansions": 13
+   },
+   "Urziceni": {
+    "path": [
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 85,
+    "expansions": 1
+   },
+   "Vaslui": {
+    "path": [
+     "Vaslui",
+     "Urziceni",
+     "Bucharest"
+    ],
+    "cost": 227,
+    "expansions": 2
+   },
+   "Zerind": {
+    "path": [
+     "Zerind",
+     "Arad",
+     "Sibiu",
+     "Rimnicu Vilcea",
+     "Pitesti",
+     "Bucharest"
+    ],
+    "cost": 493,
+    "expansions": 13
+   }
+  },
+  "landscape": {
+   "x": [
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0,
+    1.1,
+    1.2,
+    1.3,
+    1.4,
+    1.5,
+    1.6,
+    1.7,
+    1.8,
+    1.9,
+    2.0,
+    2.1,
+    2.2,
+    2.3,
+    2.4,
+    2.5,
+    2.6,
+    2.7,
+    2.8,
+    2.9,
+    3.0,
+    3.1,
+    3.2,
+    3.3,
+    3.4,
+    3.5,
+    3.6,
+    3.7,
+    3.8,
+    3.9,
+    4.0,
+    4.1,
+    4.2,
+    4.3,
+    4.4,
+    4.5,
+    4.6,
+    4.7,
+    4.8,
+    4.9,
+    5.0,
+    5.1,
+    5.2,
+    5.3,
+    5.4,
+    5.5,
+    5.6,
+    5.7,
+    5.8,
+    5.9,
+    6.0,
+    6.1,
+    6.2,
+    6.3,
+    6.4,
+    6.5,
+    6.6,
+    6.7,
+    6.8,
+    6.9,
+    7.0,
+    7.1,
+    7.2,
+    7.3,
+    7.4,
+    7.5,
+    7.6,
+    7.7,
+    7.8,
+    7.9,
+    8.0,
+    8.1,
+    8.2,
+    8.3,
+    8.4,
+    8.5,
+    8.6,
+    8.7,
+    8.8,
+    8.9,
+    9.0,
+    9.1,
+    9.2,
+    9.3,
+    9.4,
+    9.5,
+    9.6,
+    9.7,
+    9.8,
+    9.9,
+    10.0
+   ],
+   "y": [
+    0.16002011228928834,
+    0.16003664547509658,
+    0.16006676716638565,
+    0.1601216390559711,
+    0.16022157375676943,
+    0.1604034925839986,
+    0.16073435051905519,
+    0.16133503707245705,
+    0.16242204687464512,
+    0.16437726807755934,
+    0.16785578606323104,
+    0.17392466056135128,
+    0.18416040137811726,
+    0.20047952040271871,
+    0.22431584699418206,
+    0.25508597981582504,
+    0.2892247287506784,
+    0.3217481969960751,
+    0.34951497424177547,
+    0.3728014980822742,
+    0.39434515571363526,
+    0.41778156461989374,
+    0.44671848449104895,
+    0.4843508335860001,
+    0.5332110801742673,
+    0.5948438723108725,
+    0.6693931514511887,
+    0.7552018670716202,
+    0.8485713237810439,
+    0.9438231722770125,
+    1.033754579219008,
+    1.1104839664884003,
+    1.166572798185579,
+    1.1962120099243738,
+    1.196214743111713,
+    1.1665820114250063,
+    1.110503076579831,
+    1.0337906723887524,
+    0.9438896289600403,
+    0.8486927694769052,
+    0.7554232657096428,
+    0.6697963480912421,
+    0.595577502804486,
+    0.5345442234324306,
+    0.4867679623201197,
+    0.4510833884121838,
+    0.42560738676990195,
+    0.4081998963229961,
+    0.396804897791937,
+    0.38965545535410023,
+    0.3853604132993632,
+    0.38290836213485885,
+    0.3816289451981602,
+    0.3811473466005442,
+    0.3813592306786953,
+    0.3824420735328323,
+    0.3849031403933832,
+    0.3896416083800277,
+    0.39797330970086353,
+    0.4115410212794405,
+    0.4320316694952885,
+    0.46066809676140774,
+    0.4975459301828432,
+    0.5410183708583627,
+    0.5874250833926247,
+    0.6314338344322997,
+    0.6670749555416241,
+    0.6892503251924471,
+    0.6952310755803642,
+    0.6855804787183707,
+    0.6641237647197945,
+    0.6369609825306954,
+    0.6108950154342384,
+    0.5918367480091454,
+    0.5836781436945199,
+    0.5878633767851892,
+    0.6035951191555635,
+    0.5975444354125614,
+    0.5890739133773203,
+    0.584074464802718,
+    0.5811754434533879,
+    0.5793759917157477,
+    0.5779947208288108,
+    0.5765673920776113,
+    0.5747411667743071,
+    0.572187786313806,
+    0.5685419600798413,
+    0.5633675331383072,
+    0.5561600093587444,
+    0.5464038368359736,
+    0.5337049971058943,
+    0.510438831798243,
+    0.45602362954775366,
+    0.4036626337968485,
+    0.35559884784718493,
+    0.3136162852674853,
+    0.27870394254406505,
+    0.250967024796249,
+    0.22980386018280954,
+    0.2142093127481577,
+    0.2030558644084968
+   ]
+  }
+ }
+}

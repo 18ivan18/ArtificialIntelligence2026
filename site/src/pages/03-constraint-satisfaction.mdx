@@ -1,0 +1,230 @@
+---
+layout: ../layouts/Topic.astro
+topic: "03"
+description: Constraint satisfaction from the map of Australia to ten thousand queens, with backtracking, forward checking, AC-3, min-conflicts and cutset conditioning step by step.
+---
+
+import MapColouring from '../components/MapColouring';
+import BacktrackTrace from '../components/BacktrackTrace';
+import Ac3Trace from '../components/Ac3Trace';
+import MinConflicts from '../components/MinConflicts';
+import CutsetTrace from '../components/CutsetTrace';
+
+For two weeks a state was a black box. Search could ask it three questions (is this the goal, what
+can I do from here, what does it cost) and nothing else, so the only thing an algorithm could do was
+try actions and see what happened.
+
+A constraint satisfaction problem opens the box. A state is an assignment of values to named
+variables, and the goal is not a function to call but a set of **constraints** the algorithm can
+read. With that structure in view a solver can do what no search in weeks 1 and 2 could: notice
+that a variable has a single value left, or that an assignment has already made some later variable
+impossible, and rule out whole regions of the space without visiting them.
+
+## Defining a CSP
+
+Three things:
+
+- a set of **variables** $X_1 \dots X_n$;
+- a **domain** $D_i$ for each, the values it may take;
+- a set of **constraints**, each naming some variables and saying which combinations of their values
+  are allowed.
+
+An **assignment** gives values to some of the variables. It is **consistent** if it violates no
+constraint, **complete** if every variable has a value, and a **solution** if it is both. Try it on
+the notebook's map: colour each region so that no two neighbours match.
+
+<MapColouring client:visible />
+
+The right-hand drawing is the **constraint graph**: one node per variable, one edge per binary
+constraint. It is worth drawing before writing any code, because the shape of the graph decides
+which algorithm to use (the last section is about exactly that).
+
+- A **unary** constraint involves one variable, like $SA \ne green$. It just shrinks a domain, once,
+  at the start.
+- A **binary** constraint involves two, like $WA \ne NT$: an edge. Everything on this page assumes
+  binary constraints.
+- A **global** constraint involves any number. $\text{alldiff}(X_1 \dots X_n)$ is the common one, and
+  has specialised algorithms that beat breaking it into pairs.
+
+A constraint over more variables can always be rewritten as binary ones by introducing extra
+variables, so a solver that only understands pairs loses nothing. (Some problems also have
+**preferences**, soft constraints with a cost rather than a yes or no; that turns the problem into
+constrained optimisation, which this week does not cover.)
+
+Because every problem is stated the same way, one solver handles all of these without knowing what
+any of them mean:
+
+- **Map colouring.** Regions, colours, $A \ne B$ for each shared border. Tasmania is an island: a
+  variable with no constraints at all.
+- **Sudoku.** 81 squares, digits 1 to 9, 27 alldiff constraints (rows, columns, boxes). A given is a
+  variable whose domain has one value.
+- **N-Queens.** One variable per column, its value the row of that column's queen. No two queens
+  share a row or a diagonal; the column is built into the representation.
+- **Job-shop scheduling.** Tasks are variables, start times are values. A precedence constraint
+  says $T_1 + d_1 \le T_2$; two tasks sharing a tool must not overlap, *either* $T_1 + d_1 \le T_2$
+  *or* $T_2 + d_2 \le T_1$. Still a set of allowed pairs, so still an ordinary binary constraint, on
+  integer domains that have to be bounded before search can start.
+
+## Backtracking search
+
+Depth-first search with one observation: **the order in which variables are assigned does not
+matter.** A solution is a set of assignments, not a sequence, so each node picks *one* unassigned
+variable and branches only on its values. That alone takes the branching factor from $n \cdot d$ to
+$d$.
+
+```text
+assign a value to one unassigned variable
+if it is consistent with what is already assigned, recurse
+if the recursion fails, undo the assignment and try the next value
+if no value works, fail back to the caller
+```
+
+This is the notebook's `backtracking_search`, with the three things it lets you swap out. It starts
+on Australia with a deliberately poor variable order, WA, NT, NSW, Q, SA, V, T: WA, NT and NSW
+take red, green and red, Q is forced to blue, and SA, which borders all four, has nothing left. Plain
+backtracking only finds out when it reaches SA.
+
+<BacktrackTrace client:visible />
+
+On the notebook's own order Australia never backtracks under any setting, which is why the poor
+order is here. The 8-queens row of the table is the honest benchmark: 113 assignments plain, 86 with
+forward checking, 39 with everything the notebook implements. The numbers match the notebook exactly.
+
+## Choosing the variable and the value
+
+Which variable comes next, and which value is tried first, change running time by orders of
+magnitude, and they pull in opposite directions.
+
+**Minimum remaining values (MRV)**: take the variable with the fewest legal values left. Also called
+*most constrained* or *fail-first*: if it is going to fail, find out now, near the top of the tree,
+not ten assignments further down. Tick it on the poor Australia order and SA is chosen early,
+before it can be cornered.
+
+**Degree**: take the variable involved in the most constraints with unassigned variables. Mainly a
+tie-breaker for MRV, and the opening move when every domain is still full; on Australia it picks SA
+first, since SA borders five of the other six.
+
+**Least constraining value (LCV)**: having picked a variable, try the value that rules out the fewest
+choices for its neighbours. Note the reversal: fail-first for variables, fail-last for values. Every
+variable has to work out, so probe the fragile one early; only one value has to work out, so try the
+accommodating one first.
+
+One thing the table shows that is easy to miss: on N-Queens, MRV **without inference** changes
+nothing (113 assignments either way). In the notebook's solver, MRV counts the values left in each
+domain, and domains only shrink when inference prunes them. Without forward checking, every column
+always looks equally constrained, and degree cannot separate them either, since every column is
+constrained with every other.
+
+## Inference
+
+Assignments are not the only way to make progress. Inference uses the constraints to shrink domains
+without guessing.
+
+- **Node consistency**: remove every value that breaks a unary constraint. Done once, at the start.
+- **Forward checking**: after assigning $X$, delete the clashing values from the domains of $X$'s
+  unassigned neighbours. If a domain empties, this branch is dead: backtrack now. In the widget
+  above, forward checking crosses out each pruned value and names the variable that removed it.
+- **Arc consistency**: an arc $X \to Y$ is consistent when every value of $X$ has *some* partner in
+  $Y$. A value with no partner can never be used, so delete it, and because $X$ just shrank, put the
+  arcs into $X$ back in the queue. That is **AC-3**.
+- **MAC** (maintaining arc consistency): run AC-3 after every assignment, starting from the arcs into
+  the variable just assigned.
+
+Forward checking only looks at the arcs pointing at the variable just assigned. Arc consistency keeps
+going until nothing changes, and catches failures forward checking misses. The classic case, and the
+notebook's AC-3 on its sudoku:
+
+<Ac3Trace client:visible />
+
+After WA = red and Q = green, both NT and SA are down to blue. Each still has a value, so forward
+checking is satisfied, but they are neighbours and cannot both be blue. One arc, NT → SA, finds it.
+On the sudoku, AC-3 takes 489 candidate values down to 81, one per square, with no search at all.
+Most published puzzles fall to propagation like this.
+
+## Local search: min-conflicts
+
+Backtracking builds a solution from nothing, one variable at a time. Local search starts with a
+complete assignment (wrong, but complete) and repairs it.
+
+```text
+pick a variable that is in conflict
+give it the value that leaves it in conflict with the fewest other variables
+repeat
+```
+
+This is **min-conflicts**, the homework. It solves a million queens in about fifty repairs, more or
+less independently of $n$; backtracking at that size is hopeless.
+
+<MinConflicts client:visible />
+
+The reason is the shape of the space, not the cleverness of the rule. N-Queens has solutions spread
+densely through the state space, and the conflict count is a smooth guide to them, so walking
+downhill works from almost anywhere. Local search wins when solutions are dense and constraints
+loose; it fails on tightly constrained problems with rare, isolated solutions, and it can never prove
+there is no solution. It also shares hill climbing's weakness, local minima where every move makes
+things worse, and the usual fixes: random restarts, or allowing sideways moves.
+
+The repair count stays flat as $n$ grows; the cost of a repair does not, unless the representation
+helps. The notebook's generic `conflicts()` walks a variable's neighbours, and in N-Queens every
+column neighbours every other, so one repair costs $O(n^2)$:
+
+| n | repairs | seconds (notebook) |
+| ---: | ---: | ---: |
+| 50 | 49 | 0.03 |
+| 100 | 31 | 0.12 |
+| 200 | 87 | 1.12 |
+| 400 | 36 | 5.03 |
+
+Keeping a counter per row and per diagonal makes the conflicts of a square three lookups, which is
+what the counters under the board show, and what takes $n = 10{,}000$ from minutes to under a
+second. The button under the widget runs exactly that in your browser.
+
+## The structure of the problem
+
+Sometimes the constraint graph itself is the answer.
+
+**Independent subproblems.** If the graph falls apart into components, they are separate problems.
+Tasmania is a component of size one, which is why it costs nothing.
+
+**Tree-structured CSPs.** If the constraint graph is a tree, the problem is solvable in
+$O(n d^2)$, with no backtracking: order the variables so every parent comes before its children,
+make every arc parent → child consistent from the leaves up, then assign from the root down, each
+variable taking any value consistent with its parent.
+
+**Cutset conditioning.** Most graphs are not trees but are close. Find a small **cycle cutset**
+whose removal leaves a tree, try every combination of values for it, and solve the remaining tree in
+linear time for each. The cost is exponential in the size of the cutset only. On Australia,
+removing SA leaves a tree, so a cutset of one is enough:
+
+<CutsetTrace client:visible />
+
+With two colours the same procedure is a proof: every value of SA empties a domain in the backward
+pass, so no colouring exists, and finding that out took two linear passes rather than an exhausted
+search tree.
+
+## Comparing the approaches
+
+| | builds a solution | complete? | good when |
+| --- | --- | --- | --- |
+| backtracking | from nothing, one variable at a time | yes | always works, rarely fast alone |
+| + MRV / degree / LCV | same | yes | almost always worth it, costs little |
+| + forward checking | same | yes | cheap, catches dead branches early |
+| + arc consistency (MAC) | same | yes | tight constraints, large domains |
+| min-conflicts | by repairing a complete guess | **no** | solutions dense, constraints loose |
+| tree / cutset methods | exploits the graph's shape | yes | the graph is a tree, or nearly one |
+
+On the notebook's sudoku, with the first unassigned square and values in any order:
+
+| | assignments | time |
+| --- | ---: | ---: |
+| plain backtracking | 14,740,819 | 61 s |
+| MRV + forward checking | 81 | 0.005 s |
+
+Eighty-one assignments for eighty-one squares: it never backtracked. Two techniques of perhaps thirty
+lines between them are the difference between a minute and five milliseconds.
+
+**Structure is the whole point.** Weeks 1 and 2 could only try actions; a CSP solver reads the
+constraints, and every technique on this page spends time thinking instead of searching. And **which
+algorithm wins is a property of the problem, not of the algorithm**: MAC is right for Sudoku and
+hopeless for a million queens, min-conflicts the reverse. Look at the constraint graph before
+choosing.

@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import Topic09Deck from '../../components/Topic09Deck';
+import { TOPICS, quizHref, topicHref } from '../../data/topics';
+
+const topic = TOPICS.find((t) => t.n === '09')!;
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+
+<Base
+  title={`Slides: ${topic.title}`}
+  description="Slides for topic 09: the tree as rules, entropy and information gain, ID3 node by node, continuous attributes and missing values, overfitting, pre-pruning (N, K, G) and post-pruning (reduced-error, χ², cost-complexity), and an overview of bagging, random forests and AdaBoost."
+  bare
+>
+  <Topic09Deck notes={topicHref(topic, base)} quiz={quizHref(topic, base)} client:load />
+</Base>

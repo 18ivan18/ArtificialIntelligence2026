@@ -1,0 +1,291 @@
+---
+layout: ../layouts/Topic.astro
+topic: "02"
+description: Every informed search algorithm from the course, each with its own step-through on the Romania map or the hill-climbing landscape.
+---
+
+import SearchPlayground from '../components/SearchPlayground';
+import HillClimbMap from '../components/HillClimbMap';
+import Landscape from '../components/Landscape';
+import IdaTrace from '../components/IdaTrace';
+import RbfsTrace from '../components/RbfsTrace';
+import Properties from '../components/Properties.astro';
+import { HeuristicCheck } from '../components/HeuristicCheck';
+import { WeightSweep } from '../components/WeightSweep';
+import { romania } from '../data/romania';
+
+Last week's algorithms knew only the problem definition. They had no idea which direction the goal
+was in, so they explored outwards in every direction at once. This week every node carries an
+estimate of how far it still has to go, and that estimate decides what gets expanded next.
+
+A **heuristic** is a function $h(n)$: the estimated cost of the cheapest path from $n$ to a goal,
+with $h(\text{goal}) = 0$. It cannot be computed from the problem definition; it is extra knowledge
+you supply. On our map it is the straight-line distance to Bucharest, printed under every city.
+
+Most of this page is one loop: keep a frontier in a priority queue, pop the node with the smallest
+$f(n)$, expand it, push its children. Only $f$ changes.
+
+| algorithm | $f(n)$ | reads as |
+| --- | --- | --- |
+| Uniform-Cost (week 1) | $g(n)$ | cheapest so far |
+| Greedy Best-First | $h(n)$ | looks closest to the goal |
+| A\* | $g(n) + h(n)$ | cheapest estimated total trip |
+| Weighted A\* | $g(n) + W \cdot h(n)$ | A\* that trusts the estimate more |
+
+In the costs below, $b$ is the branching factor, $d$ the depth of the shallowest goal, $m$ the
+maximum depth of the search space, $k$ a beam width, $C^*$ the optimal cost and $\varepsilon$ the
+smallest action cost. Every widget can be stepped with the buttons, or by clicking it and using
+← → and space; click a city to start from there.
+
+## Greedy Best-First Search
+
+$f(n) = h(n)$. Expand whatever looks closest to the goal and pay no attention to what the trip has
+cost so far.
+
+<p class="frontier-line"><b>Frontier:</b> a priority queue, exactly as in uniform-cost search, but ranked by $h(n)$ instead of the path cost.</p>
+
+<Properties
+  complete="Finite spaces only" completeNote="Yes with repeated-state checking; in an infinite space a branch that always looks promising can trap it."
+  optimal="No"
+  time="O(b^m)" timeNote="Worst case; with a good heuristic, far better."
+  space="O(b^m)" spaceNote="It keeps the whole frontier, so space is time."
+  frontier="Priority queue" frontierNote="by h(n)"
+/>
+
+<SearchPlayground client:visible graph={romania} algorithms={['greedy']} />
+
+From Arad, greedy search goes to Sibiu, then to Fagaras, because Fagaras *looks* closer than
+Rimnicu Vilcea, and reaches Bucharest having driven 450. The best route is 418. The first step of
+the better route looks worse, so greedy never tries it. That is the whole failure mode in one
+example. Start from **Timisoara** to see it wander south and pay 615.
+
+## A\*
+
+$f(n) = g(n) + h(n)$. The cost already paid plus the estimated cost still to come, so $f(n)$
+estimates the total cost of the cheapest solution *through* $n$.
+
+<p class="frontier-line"><b>Frontier:</b> a priority queue ranked by $g(n) + h(n)$.</p>
+
+<Properties
+  complete="Yes"
+  optimal="Yes" optimalNote="If h is admissible (tree-like search) or consistent (graph search)."
+  time="O(b^d)" timeNote="Worst case; sharply better with a good heuristic."
+  space="O(b^d)" spaceNote="Keeps every generated node; memory is what stops A* first."
+  frontier="Priority queue" frontierNote="by g(n) + h(n)"
+/>
+
+<SearchPlayground client:visible graph={romania} algorithms={['astar']} />
+
+A\* expands every node with $f(n) < C^*$ and no node with $f(n) > C^*$. So the quality of the
+heuristic decides how much of the map you look at: the closer $h$ gets to the true remaining cost,
+the thinner the band of nodes with $f(n) < C^*$. Look for grey rows in the frontier: a second copy
+of a city that is already expanded. Graph search pops it and skips it.
+
+### Can the heuristic be trusted?
+
+A\* is optimal if $h$ is **admissible**, never overestimating:
+
+$$
+0 \le h(n) \le h^*(n) \quad \text{where } h^*(n) \text{ is the true cheapest cost from } n \text{ to a goal,}
+$$
+
+and for graph search, **consistent**: $h(n) \le c(n, a, n') + h(n')$ for every successor $n'$.
+Every consistent heuristic is admissible. Straight-line distance is both: no road beats a straight
+line. Here is the check for every city, with $h^*$ computed by uniform-cost search on the same
+engine. The closer $h / h^*$ is to 1, the less A\* has to explore.
+
+<div class="wide">
+<HeuristicCheck graph={romania} />
+</div>
+
+## Weighted A\*
+
+$f(n) = g(n) + W \cdot h(n)$, with $W \ge 1$. At $W = 1$ this is A\*; as $W$ rises the estimate
+counts for more and the cost already paid for less, so the search leans towards the goal and
+slides towards greedy best-first, the $W \to \infty$ end of the same dial.
+
+<p class="frontier-line"><b>Frontier:</b> a priority queue ranked by $g(n) + W \cdot h(n)$.</p>
+
+<Properties
+  complete="Yes"
+  optimal="No" optimalNote="But never worse than W times the optimal cost."
+  time="falls as W rises" timeNote="Often steeply."
+  space="falls as W rises"
+  frontier="Priority queue" frontierNote="by g(n) + W·h(n)"
+/>
+
+<WeightSweep graph={romania} start="Arad" weights={[1, 1.1, 1.2, 1.5, 2, 5]} />
+
+$W = 1.1$ expands 4 nodes where A\* expands 5 and still returns the optimal 418. At $W = 1.2$ it
+drops to 3 nodes and 450. A little inadmissibility bought a real saving before it cost anything.
+Giving up optimality by a *stated* factor is what makes this worth knowing.
+
+<SearchPlayground client:visible graph={romania} algorithms={['weighted']} weight={1.2} />
+
+## Beam Search
+
+Best-first search with a fixed-size frontier: keep only the $k$ best nodes and throw the rest away
+for good. The struck-out rows in the frontier are what was just thrown away.
+
+<p class="frontier-line"><b>Frontier:</b> a priority queue by $h(n)$, cut back to $k$ entries after every expansion.</p>
+
+<Properties
+  complete="No" completeNote="The only path to the goal can be discarded."
+  optimal="No"
+  time="O(b·m·k)" timeNote="k nodes per level, b successors each, over m levels."
+  space="O(b·k)" spaceNote="Constant in the size of the problem: the entire point."
+  frontier="Capped priority queue" frontierNote="the best k by h(n)"
+/>
+
+<SearchPlayground client:visible graph={romania} algorithms={['beam']} beamWidth={2} />
+
+$k = \infty$ is ordinary best-first search. With $k = 1$ it keeps a single node, like hill
+climbing, but with one difference worth noticing: beam search always moves to the best successor,
+even when every successor is worse, so from Timisoara it still reaches Bucharest (at 615). Hill
+climbing, next, stops instead.
+
+## Hill Climbing
+
+Look at the neighbours of the current state, move to the best one if it is better, forget
+everything else. There is no frontier and no way back. It is an **optimisation** algorithm pointed
+at a graph: climbing Everest in thick fog with amnesia.
+
+<p class="frontier-line"><b>Frontier:</b> none. Only the current state, and its successors while choosing.</p>
+
+<Properties
+  complete="No"
+  optimal="No"
+  time="O(b·m)"
+  space="O(b)" spaceNote="Never more than one node's successors."
+  frontier="Just the best successor"
+/>
+
+<HillClimbMap client:visible graph={romania} start="Timisoara" />
+
+It fails on our map in exactly one place. Mehadia sits at $h = 241$, and both roads out of it,
+Lugoj (244) and Drobeta (242), look like steps backwards. So from Timisoara it goes Timisoara →
+Lugoj → Mehadia and stops, 181 miles in and 434 from Bucharest by road. From Arad it arrives.
+
+On a real optimisation problem the failures have names: a **local maximum** (every neighbour is
+worse, but this is not the best peak), a **shoulder** or **plateau** (every neighbour is equal), and
+a **ridge** (every available move looks downhill). Click anywhere on the landscape to start a climb
+there, or switch to random restarts: climb from several random points and keep the best.
+
+<Landscape client:visible modes={['hill', 'restarts']} />
+
+## Simulated Annealing
+
+Hill climbing gets stuck because it never accepts a worse move. Simulated annealing sometimes does.
+At each step it picks a random neighbour: a better one is always taken, a worse one, by $\Delta E$,
+is taken with probability $e^{-\Delta E / T}$. The **temperature** $T$ falls on a cooling schedule:
+hot, it wanders almost at random; cold, it is plain hill climbing again.
+
+<p class="frontier-line"><b>Frontier:</b> none. One current state and a temperature.</p>
+
+<Properties
+  complete="No" completeNote="If cooling is slow enough, it finds the global optimum with probability approaching 1."
+  optimal="No" optimalNote="The same caveat: only in the limit of slow cooling."
+  time="set by the schedule"
+  space="O(1)" spaceNote="One state."
+  frontier="One state + T"
+/>
+
+<Landscape client:visible modes={['anneal']} />
+
+Start it on the local maximum, where hill climbing does not move at all, and watch it climb out
+while it is hot. Then cool faster: the success rate over 50 runs falls, because the search freezes
+wherever it happens to be. "Slow enough" is usually slower than you can afford, so the real work is
+in choosing a schedule.
+
+## Iterative Deepening A\*
+
+A\* runs out of memory long before it runs out of time. IDA\* is the trade week 1 made when
+iterative deepening replaced breadth-first search: keep the guarantees, give up the queue. Do a
+depth-first search that prunes any node with $f(n) > \text{limit}$; if it fails, the next limit is
+the **smallest $f$ that was cut off**, and you go round again.
+
+<p class="frontier-line"><b>Frontier:</b> a stack, the depth-first path, plus one number: the limit.</p>
+
+<Properties
+  complete="Yes"
+  optimal="Yes" optimalNote="With an admissible heuristic."
+  time="O(b^d)" timeNote="And it re-expands the upper levels on every round."
+  space="O(b·d)" spaceNote="Linear: the entire reason it exists."
+  frontier="Stack" frontierNote="+ the f-limit"
+/>
+
+<IdaTrace client:visible graph={romania} start="Arad" />
+
+The catch decides whether IDA\* helps at all: **it is only efficient when $f$ takes few distinct
+values.** Road distances like 71, 75, 118 and 140 make almost every $f$ unique, so each round
+gains about one node and re-runs the whole search to get it: 6 rounds and 20 expansions from
+Arad, where A\* needs 5. On the sliding-tile puzzle in the homework, where every move costs 1, $f$
+takes very few values and IDA\* is excellent.
+
+## Recursive Best-First Search
+
+Best-first search on linear memory, and a different bargain from IDA\*. RBFS walks the route A\*
+would walk, holding only the current path and the siblings of each node on it. When that route
+starts to look worse than something it passed higher up, it unwinds, and **backs up** the best $f$
+it saw below into the node it retreats through.
+
+<p class="frontier-line"><b>Frontier:</b> the recursion stack: the current path, each node with its siblings and their (backed-up) $f$ values.</p>
+
+<Properties
+  complete="Yes"
+  optimal="Yes" optimalNote="With an admissible heuristic."
+  time="hard to state" timeNote="Depends on how often it switches between subtrees; each switch regenerates one."
+  space="O(b·d)" spaceNote="Linear, like IDA*."
+  frontier="Current path + siblings"
+/>
+
+<RbfsTrace client:visible graph={romania} start="Arad" />
+
+That backed-up number is the point. IDA\* forgets everything between rounds; RBFS forgets the nodes
+too, but keeps one value per node it backtracks past, enough not to re-explore a subtree it has
+already judged. Arad to Bucharest: A\* 5 expansions, **RBFS 6**, IDA\* 20.
+
+## Memory-bounded A\*
+
+Run A\* until memory is full, then make room by dropping the worst entries. Done naively, as in the
+notebook, it is beam search with $f = g + h$, and loses the same guarantees. The real version,
+**SMA\***, backs a dropped node's $f$ up into its parent, so the parent can regenerate it later if
+every other option turns out worse.
+
+<p class="frontier-line"><b>Frontier:</b> a priority queue by $g(n) + h(n)$, never longer than the limit.</p>
+
+<Properties
+  complete="Yes" completeNote="If the shallowest goal fits in memory (SMA*). The capped version below can lose it."
+  optimal="Yes" optimalNote="If the optimal path fits (SMA*); otherwise the best that does."
+  time="—"
+  space="O(limit)" spaceNote="Whatever you give it."
+  frontier="Capped priority queue" frontierNote="the best limit by g + h"
+/>
+
+<SearchPlayground client:visible graph={romania} algorithms={['mbastar']} limit={1} />
+
+On this map even a limit of 1 finds the optimal 418 from Arad: ranking by $g + h$ keeps the right
+node at the front. It loses from only two cities: with a limit of 1, Timisoara returns 615 instead
+of 536 and Mehadia 717 instead of 434. A limit of 2 is enough everywhere.
+
+## Comparing them
+
+| Algorithm | Complete? | Cost optimal? | Time | Space | What it holds |
+| --- | --- | --- | --- | --- | --- |
+| Uniform-Cost | Yes | Yes | $O(b^{1+\lfloor C^*/\varepsilon \rfloor})$ | $O(b^{1+\lfloor C^*/\varepsilon \rfloor})$ | priority queue |
+| Greedy Best-First | Yes ¹ | No | $O(b^m)$ | $O(b^m)$ | priority queue |
+| A\* | Yes | Yes ² | $O(b^d)$ | $O(b^d)$ | priority queue |
+| Weighted A\* (W) | Yes | No, but ≤ W × optimal | falls as W rises | falls as W rises | priority queue |
+| IDA\* | Yes | Yes ² | $O(b^d)$, with repeats | $O(bd)$ | a stack |
+| RBFS | Yes | Yes ² | depends on subtree switching | $O(bd)$ | current path + siblings |
+| Memory-Bounded A\* | Yes ³ | Yes ³ | — | $O(\text{limit})$ | priority queue capped at limit |
+| Beam (width k) | No | No | $O(b \cdot m \cdot k)$ | $O(b \cdot k)$ | priority queue capped at k |
+| Hill Climbing | No | No | $O(bm)$ | $O(b)$ | the best successor, only |
+
+1. In finite state spaces, with repeated-state checking.
+2. With an admissible heuristic for tree-like search, or a consistent one for graph search.
+3. Provided the shallowest goal, and the optimal path, fit inside the limit you gave it.
+
+Read the space column on its own: A\* keeps everything, beam keeps $k$ and the successors it is
+choosing between, hill climbing keeps one node's successors. Every guarantee in the table is paid
+for in memory, and IDA\* and RBFS are the two that keep A\*'s answer while giving up A\*'s appetite.

@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import Quiz from '../../components/Quiz';
+import { topic09Quiz } from '../../data/quizzes/topic09';
+import { TOPICS, topicHref } from '../../data/topics';
+
+const topic = TOPICS.find((t) => t.n === '09')!;
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const notes = topicHref(topic, base);
+---
+
+<Base title={topic09Quiz.title} description={topic09Quiz.lead} current={`${topic.page}/quiz`}>
+  <header class="topic-head">
+    <p class="eyebrow">Topic {topic.n} · quiz</p>
+    <h1>{topic09Quiz.title}</h1>
+    <p class="links">{topic09Quiz.lead}</p>
+    <p class="links"><a href={notes}>← back to the notes</a></p>
+  </header>
+  <Quiz quiz={topic09Quiz} back={notes} client:load />
+</Base>

@@ -141,6 +141,12 @@ own larger limit. `--slow` forces the slow tier for everything. Results are writ
 
 ### 9. [Decision Trees and Ensembles](./09_decision_trees)
 
+### 10. [k-Means Clustering](./10_k_means_clustering)
+
+### 11. [Neural Networks](./11_neural_networks)
+
+### 12. [Transformers and Generative Models](./12_transformers) *(additional topic)*
+
 ## Environment
 
 The course Python version is **3.12**. Every library needed to run the notebooks is listed in

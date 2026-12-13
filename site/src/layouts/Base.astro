@@ -1,0 +1,85 @@
+---
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import { REPO, TOPICS, quizHref, slidesHref, topicHref } from '../data/topics';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Route of the current page, to mark it in the menu. */
+  current?: string;
+  /** Drops the top bar and the topic menu, for a page that fills the screen (the slides). */
+  bare?: boolean;
+}
+
+const { title, description = 'Interactive notes for the Artificial Intelligence course at FMI, Sofia University.', current, bare = false } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · AI @ FMI</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <!-- Apply the saved theme before first paint, so dark-mode readers never see a white flash. -->
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    {bare ? (
+      <slot />
+    ) : (
+      <Fragment>
+        <header class="topbar">
+          <a class="brand" href={base}>AI @ FMI</a>
+          <nav>
+            <a href={REPO}>GitHub</a>
+            <button type="button" class="theme-toggle" aria-label="Toggle dark mode">◐</button>
+          </nav>
+        </header>
+        <div class="shell">
+          <aside class="menu" aria-label="Topics">
+            <ol>
+              {TOPICS.map((t) => (
+                <li>
+                  <a href={topicHref(t, base)} aria-current={t.page && t.page === current ? 'page' : undefined} class={t.page ? '' : 'external'}>
+                    <span class="n">{t.n}</span>{t.title}
+                  </a>
+                  {(t.quiz || t.slides) && (
+                    <span class="sub-links">
+                      {t.quiz && <a href={quizHref(t, base)} aria-current={current === `${t.page}/quiz` ? 'page' : undefined}>quiz</a>}
+                      {t.slides && <a href={slidesHref(t, base)} aria-current={current === `${t.page}/slides` ? 'page' : undefined}>slides</a>}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </aside>
+          <main>
+            <slot />
+          </main>
+        </div>
+      </Fragment>
+    )}
+    <script>
+      const root = document.documentElement;
+      // Delegated, because the slide deck renders its own toggle inside a React island.
+      document.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element) || !target.closest('.theme-toggle')) return;
+        const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        root.dataset.theme = dark ? 'light' : 'dark';
+        try {
+          localStorage.setItem('theme', root.dataset.theme);
+        } catch {}
+      });
+    </script>
+  </body>
+</html>

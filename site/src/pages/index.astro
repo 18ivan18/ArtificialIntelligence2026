@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import { TOPICS, topicHref } from '../data/topics';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+
+<Base title="Artificial Intelligence 2026/2027">
+  <header class="topic-head">
+    <p class="eyebrow">FMI · Sofia University</p>
+    <h1>Artificial Intelligence 2026/2027</h1>
+    <p class="links">
+      Interactive companions to the course notebooks. Theory lives in each topic's README; here you can step through the algorithms yourself.
+    </p>
+  </header>
+  <div class="cards">
+    {TOPICS.map((t) => (
+      <a class="card" href={topicHref(t, base)}>
+        <span class="n">{t.n}</span>
+        <h3>{t.title}</h3>
+        <p>{t.blurb}</p>
+        {t.page ? <span class="tag">Interactive{t.slides && ' · slides'}{t.quiz && ' · quiz'}</span> : <span class="tag" style="color: var(--ink-soft)">README ↗</span>}
+      </a>
+    ))}
+  </div>
+</Base>

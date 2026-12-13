@@ -1,0 +1,219 @@
+---
+layout: ../layouts/Topic.astro
+topic: "08"
+description: Naive Bayes - Bayes' rule with the cancer test, MAP and ML hypotheses, conditional independence, PlayTennis by hand, zero counts and the m-estimate, logs, text classification, and categorical features with missing values for the homework.
+---
+
+import BayesGrid from '../components/BayesGrid';
+import PlayTennis from '../components/PlayTennis';
+import Underflow from '../components/Underflow';
+import TextLearn from '../components/TextLearn';
+
+Every classifier so far has drawn a boundary. Naive Bayes does something else: it estimates, from
+counts, how likely each class is to produce what we see, and picks the most probable class.
+
+The examples are the lectures': the cancer test, PlayTennis and text classification. Every widget
+computes in your browser and is checked against scikit-learn.
+
+## Bayes' rule and the MAP hypothesis
+
+$$
+P(h \mid D) = \frac{P(D \mid h)\,P(h)}{P(D)}
+$$
+
+$P(h)$ is the **prior** of hypothesis $h$, before any data; $P(D \mid h)$ how likely the data is if
+$h$ is true; $P(h \mid D)$ the **posterior**. Two ways of choosing a hypothesis:
+
+$$
+h_\text{MAP} = \arg\max_{h \in H} P(D \mid h)\,P(h)
+\qquad\qquad
+h_\text{ML} = \arg\max_{h \in H} P(D \mid h)
+$$
+
+$P(D)$ is the same for every $h$, so it drops out. The **maximum likelihood** hypothesis also
+drops the prior, which is the same thing as assuming every hypothesis equally likely.
+
+The lecture's example: 0.8% of people have a certain cancer. The test is positive for 98% of those
+who have it, and negative for 97% of those who do not. A patient tests positive. Counted out on ten
+thousand people:
+
+<BayesGrid client:visible />
+
+$P(+ \mid \text{cancer})\,P(\text{cancer}) = 0.98 \cdot 0.008 = 0.0078$ against
+$P(+ \mid \neg\text{cancer})\,P(\neg\text{cancer}) = 0.03 \cdot 0.992 = 0.0298$, so
+$h_\text{MAP} = \neg\text{cancer}$, and normalised $P(\text{cancer} \mid +) = 0.21$. The maximum
+likelihood answer is cancer, since 0.98 > 0.03. The result depends on the prior as much as on the
+test: no hypothesis is accepted or rejected outright, each just becomes more or less probable.
+
+## Conditional independence
+
+$X$ is **conditionally independent** of $Y$ given $Z$ when $P(X \mid Y, Z) = P(X \mid Z)$, or
+equivalently $P(X, Y \mid Z) = P(X \mid Z)\,P(Y \mid Z)$.
+
+A classic example: a toothache and the dentist's probe catching in the tooth are not
+independent, since each makes a cavity, and so the other, more likely. But once you know whether
+there is a cavity, they are: the cavity was the only thing linking them. One cause and several
+effects that are independent given the cause: that is the shape of a naive Bayes classifier.
+
+## The naive Bayes classifier
+
+An example is a conjunction of attribute values $\langle a_1, \dots, a_n \rangle$ and we want its
+most probable class $v_j$ from a finite set $V$:
+
+$$
+v_\text{MAP} = \arg\max_{v_j \in V} P(a_1, \dots, a_n \mid v_j)\,P(v_j)
+$$
+
+$P(v_j)$ is easy: the share of training examples in class $v_j$. $P(a_1, \dots, a_n \mid v_j)$ is
+not: it needs a probability for every combination of attribute values in every class, and we would
+need to see each combination many times to estimate it. So assume the attributes are
+**conditionally independent given the class**:
+
+$$
+v_\text{NB} = \arg\max_{v_j \in V} P(v_j) \prod_{i=1}^{n} P(a_i \mid v_j)
+$$
+
+Now the number of terms $P(a_i \mid v_j)$ is the number of attribute values times the number of
+classes. **Learning is counting**: there is no search through a hypothesis space, only frequencies
+in the training data. When the assumption holds, $v_\text{NB}$ is the MAP classification.
+
+**It rarely holds.** Then the probabilities come out too close to 0 or 1, since correlated
+attributes are the same evidence counted twice, but the ranking of the classes is
+often still right, and classification only needs the argmax.
+
+## PlayTennis by hand
+
+The lecture's fourteen days, and the day ⟨Sunny, Cool, High, Strong⟩ to classify. Ten numbers are
+needed: two priors and four likelihoods per class. Pick another day, or set an attribute to "?":
+
+<PlayTennis client:visible />
+
+$P(\text{yes}) = 9/14$, and for yes the four fractions are $2/9$, $3/9$, $3/9$, $3/9$; for no
+$3/5$, $1/5$, $4/5$, $3/5$:
+
+$$
+\tfrac{9}{14} \cdot \tfrac{2}{9} \cdot \tfrac{3}{9} \cdot \tfrac{3}{9} \cdot \tfrac{3}{9} = 0.0053
+\qquad
+\tfrac{5}{14} \cdot \tfrac{3}{5} \cdot \tfrac{1}{5} \cdot \tfrac{4}{5} \cdot \tfrac{3}{5} = 0.0206
+$$
+
+so $v_\text{NB} = \text{no}$, and normalised $P(\text{no} \mid \text{day}) = 0.0206 / (0.0206 + 0.0053) = 0.795$.
+
+The full joint would need $3 \cdot 3 \cdot 2 \cdot 2 = 36$ combinations per class, estimated from
+14 days. Naive Bayes needs $3 + 3 + 2 + 2 = 10$ per class.
+
+(The Bulgarian lecture notes print the temperature of this day as *Топло*, Mild. The numbers
+0.0053 and 0.0206 are for Cool, *Студено*, as in the original example. With Mild it is 0.0071 against 0.0411:
+still no.)
+
+## Zero counts and the m-estimate
+
+Choose ⟨Overcast, Hot, High, Strong⟩ with $m = 0$. Hot, High and Strong all favour no, but no
+training day with Overcast was a "no" day: $P(\text{Overcast} \mid \text{no}) = 0/5$, the whole
+product is 0, and yes wins with probability 1. One zero cancels all the other evidence.
+
+The fraction $n_c / n$ is a poor estimate when $n_c$ is small: with five "no" days, a true
+probability of 0.08 most likely shows up as 0, and a single occurrence already gives 0.2. The
+lecture's fix is the **m-estimate**:
+
+$$
+P(a_i \mid v_j) = \frac{n_c + m\,p}{n + m}
+$$
+
+$p$ is a prior estimate of the probability; with $K$ possible values and nothing else to go on,
+$p = 1/K$. $m$, the **equivalent sample size**, says how much that prior weighs: it is as if $m$
+virtual examples, distributed by $p$, were added to the $n$ real ones. $m = 0$ is the plain
+fraction.
+
+With $p = 1/K$ and $m = K$ it becomes $(n_c + 1)/(n + K)$: **Laplace (add-one) smoothing**, which
+is what scikit-learn calls `alpha = 1`. Laplace's own example: the sun
+has risen on all $N$ recorded days, and the estimate that it fails tomorrow is $1/(N + 2)$, not 0.
+On the Overcast day, Laplace gives $P(\text{Overcast} \mid \text{no}) = 1/8$ and the answer
+becomes 0.564 yes against 0.436 no. $m$ is a hyperparameter, chosen by cross-validation and never on
+the test set.
+
+## What if the feature is a number?
+
+PlayTennis only has categories, but a real weather record would give the temperature as 23.4°, and
+counting how often it was exactly 23.4° makes no sense. **Gaussian naive Bayes** assumes instead
+that within each class every numeric attribute follows a normal distribution. Learning computes the
+mean $\mu$ and standard deviation $\sigma$ of the attribute over the examples of the class, and the
+factor $P(a_i \mid v_j)$ becomes the height of that bell curve at the observed value:
+
+$$
+P(a_i \mid v_j) = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-\frac{(a_i - \mu)^2}{2\sigma^2}}
+$$
+
+A value near the class's mean gives a large factor, one far from it a small one. Everything else
+stays the same (the prior, the product, the logs), so numeric and categorical attributes can be
+mixed in one product.
+
+## Working in logs
+
+With four attributes the product is 0.0053. With a few hundred, the product of numbers far below 1
+underflows to exactly 0 in floating point, for every class. Logarithms turn the product into a sum
+without changing the argmax:
+
+$$
+v_\text{NB} = \arg\max_{v_j} \Big( \log P(v_j) + \sum_i \log P(a_i \mid v_j) \Big)
+$$
+
+<Underflow client:visible />
+
+To get probabilities back, subtract the largest score before exponentiating, then divide by the
+sum.
+
+## Text classification
+
+The lecture's question: classify a document as interesting or not, given 700 uninteresting and 300
+interesting ones. Two decisions:
+
+- **Attributes.** One attribute per word position, its value the word there. A paragraph of 111
+  words has 111 attributes, $a_1 = \text{our}$, $a_2 = \text{approach}$, and so on.
+- **Probabilities.** With 50,000 English words, 2 classes and 111 positions there are
+  $2 \cdot 111 \cdot 50{,}000 \approx 10^7$ terms $P(a_i = w_k \mid v_j)$. So assume as well that the
+  position does not matter: $P(a_i = w_k \mid v_j)$ is the same for every $i$. That leaves
+  $2 \cdot 50{,}000$ terms $P(w_k \mid v_j)$, and a document becomes a **bag of words**.
+- **Smoothing.** The m-estimate with $p = 1/|\text{Vocabulary}|$ and $m = |\text{Vocabulary}|$,
+  which is add-one again.
+
+Learning is three counts per class $v_j$: its share of the examples, the number $n$ of word
+positions in all its documents together, and how many of those positions $n_k$ hold each word
+$w_k$. Classifying multiplies one factor per position of the new document, skipping words that
+are not in the vocabulary:
+
+$$
+P(v_j) = \frac{|\text{docs}_j|}{|\text{Examples}|}
+\qquad
+P(w_k \mid v_j) = \frac{n_k + 1}{n + |\text{Vocabulary}|}
+\qquad
+v_\text{NB} = \arg\max_{v_j} P(v_j) \prod_{i \in \text{positions}} P(a_i \mid v_j)
+$$
+
+On five documents, every number can be counted. Hover a word to see where it was counted, and
+type your own sentence:
+
+<TextLearn client:visible />
+
+Both assumptions are false: "learning" is likelier after "machine". It works anyway. Joachims
+(1996) sorted 20,000 Usenet articles into their 20 newsgroups with **89%** accuracy, after removing
+the 100 most frequent words and those seen fewer than 3 times (about 38,500 words were left).
+
+## For the homework: categorical features and missing values
+
+The homework classifies members of Congress from 16 votes, each yes, no or "?". That is PlayTennis
+with 16 attributes instead of 4: one probability per value per class, smoothed with the m-estimate,
+and a sum of one log term per vote.
+
+A "?" can be handled in several ways, and the right one depends on **why** the value is missing:
+
+- **A value of its own.** In this data "?" means the member did not vote yes or no, and that is a
+  choice, so it can simply be a third value ($K = 3$).
+- **Impute.** Fill it in, for example with the most common vote on that bill. This assumes a real
+  yes or no existed and was not recorded.
+- **Skip it.** Leave that vote's term out of the sum, as "?" does in the PlayTennis widget. Naive
+  Bayes can do this because the evidence is a product of separate factors.
+
+One trap: fill from the training set only, and never from the labels. Filling a vote with the most
+common vote *among members of the same party* uses the answer to build the question, and the
+accuracy that results is not real.

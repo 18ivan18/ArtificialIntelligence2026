@@ -1,0 +1,267 @@
+---
+layout: ../layouts/Topic.astro
+topic: "07"
+description: k-nearest neighbours on the wine data, from distances and scaling to choosing k by cross-validation, a kd-tree built and searched step by step, the curse of dimensionality, and the metrics beyond accuracy.
+---
+
+import GlobalLocal from '../components/GlobalLocal';
+import MinkowskiBalls from '../components/MinkowskiBalls';
+import KnnExplorer from '../components/KnnExplorer';
+import ScalingView from '../components/ScalingView';
+import KdTreeTrace from '../components/KdTreeTrace';
+import { KdCost } from '../components/KdCost';
+import CurseCube from '../components/CurseCube';
+import FoldsView from '../components/FoldsView';
+import KChoice from '../components/KChoice';
+import ThresholdMetrics from '../components/ThresholdMetrics';
+
+Last week ended on a number we had no right to trust: one accuracy, from one split, of 114
+examples. This week is about two things: the simplest possible learning algorithm, and how to tell
+whether any algorithm is actually working. They belong together. kNN has essentially one dial to
+turn, so it is the cleanest place to watch what happens when a model is tuned badly, and to see
+why measuring is harder than it looks.
+
+Every widget below uses the notebook's data: **wine**, 178 bottles, thirteen chemical
+measurements, three cultivars, split 80/20 the way the notebook splits it. Each number is checked
+against the notebook and scikit-learn.
+
+## Two ways to learn
+
+**Eager** learners build a model first and then throw the data away: after fitting, linear
+regression is a weight vector. **Lazy** learners do nothing up front and keep every example; the
+work happens when a question arrives. The same split goes by other names: **model-based** against
+**instance-based**, and **global** (one model for all the data) against **local** (each answer
+from the nearby examples only).
+
+| | eager (e.g. linear regression) | lazy (kNN) |
+| --- | --- | --- |
+| training cost | high, once | none: store the data |
+| prediction cost | low | high, grows with the training set |
+| memory | the parameters | every example, forever |
+| new data | refit | append it |
+| decision boundary | fixed by the model family | whatever the data implies |
+
+The last row is kNN's real attraction: it assumes nothing about the shape of the answer. The same
+noisy points, fitted globally with a line and locally with the mean of the K nearest:
+
+<GlobalLocal client:visible />
+
+## The algorithm
+
+To classify a new point: compute its distance to every training example, take the `k` closest, and
+return their majority label. For regression, return their mean instead. That is all of it.
+Training is $O(1)$; a brute-force prediction is $O(Nn)$, every example and every feature.
+
+Two refinements worth knowing:
+
+- **Distance weighting.** Let nearer neighbours count more, typically with weight $1/d$. It softens
+  the choice of `k`, because distant neighbours contribute little either way.
+- **Ties.** With two classes, an odd `k` cannot tie; with three or more it can, so a rule is needed
+  either way. A good one: among the tied classes, the one with the nearest member. (Taking the
+  class of the single nearest neighbour is not the same: with votes A 2, B 2, C 1 it may be C.)
+
+## Distance metrics
+
+"Nearest" needs a distance, and the standard family is the **Minkowski distance**:
+
+$$
+D(x, y) = \left(\sum_i |x_i - y_i|^p\right)^{1/p}
+$$
+
+| p | name | formula | the ball |
+| --- | --- | --- | --- |
+| 1 | Manhattan, L1 | $\sum_i \lvert x_i - y_i \rvert$ | a diamond |
+| 2 | Euclidean, L2 | $\sqrt{\sum_i (x_i - y_i)^2}$ | a circle |
+| ∞ | Chebyshev, L∞ | $\max_i \lvert x_i - y_i \rvert$ | a square |
+
+Euclidean is the default for continuous measurements; Manhattan is more robust to one wildly-off
+feature, since it does not square it; Chebyshev cares only about the worst single feature. The
+choice is not cosmetic: it can change which neighbour is nearest.
+
+<MinkowskiBalls client:visible />
+
+For anything that is not a vector of numbers (text, sets, sequences) the metric is where the
+domain knowledge goes, and choosing it matters more than choosing `k`.
+
+## Seeing it work
+
+Two of the wine measurements, flavanoids and colour intensity, standardised. The shading is what
+kNN would answer anywhere in the plane; click to classify a point and see who voted.
+
+<KnnExplorer client:visible />
+
+Slide `k` from 1 upwards and watch two things. The regions: at `k = 1` every training bottle owns
+a little island, mistakes included; by `k = 51` the boundary is smooth and the largest cultivar
+takes over, claiming 64 of the 142 training bottles when only 57 are really its. And the chart: at `k = 1` training accuracy is exactly 1, because the nearest
+neighbour of a training bottle is itself. That perfect score is the purest overfitting there is,
+and the test line is the honest one.
+
+## Scaling is not optional here
+
+Distance sums over features, so a feature measured in larger units counts for more purely because
+of its units. On the wine data `proline` has a standard deviation of 314 and
+`nonflavanoid_phenols` 0.12, a factor of 2,530: Euclidean distance on the raw numbers is, to three
+decimal places, the distance in proline alone.
+
+<ScalingView client:visible />
+
+On all thirteen features, with `k = 5`:
+
+| features | test accuracy |
+| --- | ---: |
+| raw | 0.722 |
+| standardised | **1.000** |
+
+Same algorithm, same data, same `k`. Standardise with the **training** set's mean and standard
+deviation, then apply the same transformation to everything else. The question to ask is not
+"should I always scale" but whether a unit of feature A should really count the same as a unit of
+feature B; when every feature is already in the same unit and the differences are meaningful,
+scaling can destroy information instead.
+
+## Choosing k
+
+`k` controls how much the model smooths. Small `k`: low bias, high variance, every noisy example
+its own island. Large `k`: the boundary flattens, and at `k = N` every prediction is the majority
+class. The right `k` depends on the data, and the honest way to choose it is cross-validation on
+the training set, never the test set, for reasons below.
+
+## kd-trees
+
+Brute force measures the distance to every training example, for every query: fine for a few
+thousand, hopeless for millions. A **kd-tree** organises the points so that most of them never get
+measured. It changes how the neighbours are found, never which: a correct kd-tree returns exactly
+what brute force does.
+
+**The structure.** A binary tree in which each node holds one point and splits space with it along
+one feature: everything in the left subtree has a value $\le$ the node's in that feature, everything
+in the right $\ge$. Each node owns an axis-aligned box, and its children split the box in two.
+
+**Building.** Pick the feature with the widest spread (or cycle through them with the depth), put
+the **median** point along it in the node, and recurse on the two halves. The median keeps the tree
+balanced, about $\log_2 N$ levels, and finding it is linear, so the build costs $O(N \log N)$.
+
+**Searching for the k nearest.** Keep the best `k` so far in a max-heap, the worst on top. At each
+node, measure its point; go to the query's own side of the split first; on the way back, visit the
+other side only if
+
+$$
+|q_a - v| \le \text{distance to the } k\text{-th best}
+$$
+
+where $a$ is the node's feature and $v$ its value. **Why skipping is safe:** every point beyond the
+split differs from the query by at least $|q_a - v|$ in that one feature, and a Minkowski distance
+($p \ge 1$) is never smaller than one feature's difference. If the line is already farther than the
+`k`-th best, so is everything behind it. It is the same bound-and-prune argument as alpha-beta in
+week 5. (The $\le$ matters: a point at exactly the `k`-th distance but with a smaller index would win
+the tie in brute force, so it must not be pruned.)
+
+Build the README's six-point tree, then search it: the query at (3, 4) finds A after four distances,
+and never enters the right half of the tree. Switch to the 142 wines and click around.
+
+<KdTreeTrace client:visible />
+
+What a query costs, measured on uniform random points by the notebook's tree:
+
+<KdCost />
+
+A hundred times more points cost a dozen more distances: about $O(\log N)$ per query in two
+dimensions. But the pruning needs splitting lines farther away than the current neighbours, and as
+features are added the neighbours drift far away in *every* direction. With 20,000 points the tree
+measures almost everything from about twelve features on. A rough rule: a kd-tree pays only while
+$N \gg 2^n$, since it takes about that many points to split every feature even once. The wine data,
+thirteen features and 142 bottles, is on the wrong side: there the tree measures 96% of the bottles.
+Why distance itself stops meaning much in high dimensions is the next section.
+
+## The curse of dimensionality
+
+Adding features feels like adding information. Past a point it is the opposite, and kNN suffers
+first, because it depends entirely on "near" meaning something.
+
+- **Space empties out.** With $N$ points in the unit cube, the smallest cube holding a point's `k`
+  nearest neighbours has side $\ell = (k/N)^{1/n}$. Ten nearest of a million: 0.003 in two
+  dimensions, 0.316 in ten, 0.891 in a hundred.
+- **Everything is on the surface.** The fraction of the cube within 1% of its boundary is
+  $1 - 0.99^n$: 2% in two dimensions, 63% in a hundred.
+- **Irrelevant features drown the signal.** Distance sums over all features, so features that carry
+  nothing still add their full share of noise.
+
+<CurseCube client:visible />
+
+The thirteen real measurements never got any worse. They simply stopped being audible.
+
+## Measuring
+
+**Bias** is being systematically wrong because the model family cannot express the truth:
+underfitting, visible on the training set too. **Variance** is reacting to the noise of the
+particular sample: overfitting, hidden by excellent training scores. The tell for variance is the
+**gap** between training and held-out performance; at `k = 1` that gap is the whole diagnosis.
+
+### Train, validation and test
+
+- **Training set:** fit the model.
+- **Validation set:** choose between models: `k`, the metric, the features.
+- **Test set:** touched **once**, at the end, to report.
+
+The rule that matters: **if a number influenced a decision, it is no longer an unbiased estimate of
+anything.** Picking `k` by test accuracy and quoting that accuracy is not fraud, it is arithmetic:
+the best of twenty tries on 36 examples.
+
+### Cross-validation
+
+A held-out validation set wastes data and is itself one small, noisy sample. **k-fold
+cross-validation** fixes both: split the training data into folds, train on all but one, score on
+that one, rotate. Every example is tested exactly once, and the result is a **mean** (the estimate)
+and a **standard deviation** (how far to trust it). **Stratified** folds keep each class's share
+equal in every fold; with small or imbalanced data that is a requirement, not a refinement.
+
+<FoldsView client:visible />
+
+Ten folds of the wine training set are 14 or 15 bottles each, and one mistake moves a fold's score
+by about 7 points. That is why a single run of cross-validation cannot rank `k`, and why the
+notebook runs it twenty times with different shuffles:
+
+<KChoice client:visible />
+
+## Beyond accuracy
+
+Accuracy is one number over all classes, and it hides everything interesting. The **confusion
+matrix** does not: rows are the truth, columns the prediction, and every off-diagonal cell is a
+particular mistake. For two classes:
+
+$$
+\text{precision} = \frac{TP}{TP + FP} \qquad \text{recall} = \frac{TP}{TP + FN} \qquad
+F_\beta = \frac{(\beta^2 + 1)\,PR}{\beta^2 P + R}
+$$
+
+Precision is how many of the flagged were right; recall, how many of the real ones were found. They
+pull against each other, and which matters is a question about the application: a cancer screen
+wants recall, a spam filter precision. $F_1$ is their harmonic mean; $\beta > 1$ leans towards
+recall.
+
+The notebook's imbalanced example: 8.5% positive, 57 test bottles, 5 of them positive. kNN's five
+neighbours vote; move the threshold.
+
+<ThresholdMetrics client:visible />
+
+Never flagging anything scores 0.912 accuracy, and the ordinary majority vote 0.965: on accuracy
+alone the useless model looks almost as good. Recall separates them instantly. Notice also that
+"2 of 5" finds every positive here. Choosing the threshold that way, by looking at the test set, is
+the same mistake as choosing `k` by it: the threshold is one more thing to choose by
+cross-validation.
+
+## What to carry forward
+
+| | kNN |
+| --- | --- |
+| training | store the data |
+| prediction | $O(Nn)$ brute force; better with a kd-tree, in few dimensions |
+| assumes | nothing about the boundary |
+| breaks on | unscaled features, irrelevant features, many dimensions |
+| tuning | `k`, the metric, the weighting |
+
+- **The simplest algorithm is competitive more often than you expect.** With nothing to fit, kNN
+  classifies the wine test set perfectly. Use it as the baseline before anything clever.
+- **Preprocessing outweighs the algorithm.** Scaling moved accuracy from 0.722 to 1.000; no `k`
+  comes close to mattering that much.
+- **A single number is not a result.** Report a mean and a spread, or the confusion matrix, but not
+  one accuracy from one split.
