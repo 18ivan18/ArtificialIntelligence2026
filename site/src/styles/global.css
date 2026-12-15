@@ -334,6 +334,150 @@ table.data td .bar { display: inline-block; height: 0.5rem; margin-right: 0.4rem
 .tf-card dd { margin: 0; }
 .tf-arrow { position: absolute; left: -1.25rem; top: 0.7rem; color: var(--accent); font-weight: 700; }
 @media (max-width: 44rem) { .tf-arrow { display: none; } }
+/* the small tree used to explain post-pruning */
+.small-tree { display: block; width: 100%; max-width: 44rem; height: auto; margin: 0.4rem auto; }
+.small-tree text { text-anchor: middle; fill: var(--ink); }
+.st-dim { opacity: 0.28; }
+.st-edge { stroke: var(--ink-soft); stroke-width: 1.4; }
+.small-tree .st-value { font-size: 12.5px; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+.st-box { fill: var(--surface); stroke: var(--ink-soft); stroke-width: 1.4; }
+.st-box.yes { stroke: var(--path); stroke-width: 2; }
+.st-box.no { stroke: var(--bad); stroke-width: 2; }
+.st-box.judged { stroke: var(--current); stroke-width: 3.5; }
+.small-tree .st-name { font-size: 13.5px; font-weight: 600; }
+.small-tree .st-counts { font-size: 11.5px; fill: var(--ink-soft); }
+.st-day.yes { fill: var(--path); } .st-day.no { fill: var(--bad); }
+.small-tree .st-letter { font-size: 10px; font-weight: 700; fill: var(--surface); }
+.small-tree .st-mark { font-size: 14px; font-weight: 700; }
+.small-tree .st-mark.right { fill: var(--path); } .small-tree .st-mark.wrong { fill: var(--bad); }
+.re-step { margin: 0; font-size: 0.82rem; color: var(--ink-soft); }
+.re-question { margin: 0.1rem 0 0.6rem; font-size: 1.08rem; }
+.re-key { margin: 0 0 0.8rem; }
+.re-dot { display: inline-block; width: 1.25rem; line-height: 1.25rem; border-radius: 50%; text-align: center; font-size: 0.7rem; font-weight: 700; color: var(--surface); }
+.re-dot.yes { background: var(--path); } .re-dot.no { background: var(--bad); }
+.re-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+.re-option { display: grid; align-content: start; gap: 0.1rem; padding: 0.6rem 0.8rem; text-align: left; font: inherit; font-size: 0.9rem; color: inherit; background: var(--bg); border: 2px solid var(--line); border-radius: 10px; cursor: pointer; }
+.re-option:disabled { cursor: default; }
+.re-option:not(:disabled):hover, .re-option:focus-visible { border-color: var(--accent); }
+.re-option.winner { border-color: var(--path); }
+.re-score { font-size: 1.1rem; font-weight: 700; }
+.re-result { min-height: 5.5rem; padding-top: 0.7rem; }
+.re-result p { margin: 0 0 0.5rem; }
+.small-tree.st-close { display: none; }
+@media (max-width: 44rem) { .small-tree.st-whole { display: none; } .small-tree.st-close { display: block; } }
+/* χ²: expected against actual, and 100 pure-luck splits */
+.lt-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem 1.6rem; margin: 0.4rem 0 0.8rem; }
+@media (max-width: 44rem) { .lt-branches { grid-template-columns: minmax(0, 1fr); } }
+.lt-branch p { margin: 0 0 0.3rem; }
+.lt-row { display: grid; grid-template-columns: 8.2rem minmax(0, 1fr); align-items: center; gap: 0.5rem; margin: 0.25rem 0; font-size: 0.85rem; }
+.lt-bar { display: flex; height: 1.5rem; border-radius: 5px; overflow: hidden; }
+.lt-bar span { flex: 0 0 auto; flex-basis: 0; min-width: 1.7rem; line-height: 1.5rem; text-align: center; font-size: 0.8rem; font-weight: 700; color: var(--surface); }
+.lt-bar .yes, .lt-chip.yes { background: var(--path); } .lt-bar .no, .lt-chip.no { background: var(--bad); }
+.lt-chip { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 3px; }
+.lt-chip.leafy { background: var(--accent); }
+.lt-verdict { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1rem 1.4rem; align-items: start; }
+@media (max-width: 44rem) { .lt-verdict { grid-template-columns: minmax(0, 1fr); } }
+.lt-verdict p { margin: 0 0 0.5rem; }
+.lt-hundred { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; padding-top: 0.3rem; }
+.lt-hundred span { height: 0.85rem; border-radius: 2px; background: var(--line); }
+.lt-hundred .hit { background: var(--current); }
+.lt-hundred .limit { outline: 1.5px solid var(--ink); }
+.lt-buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.6rem; }
+/* cost-complexity: the bill of every candidate tree */
+.lp-price { display: grid; gap: 0.3rem; max-width: 26rem; font-size: 1.05rem; }
+.lp-price input { width: 100%; }
+.lp-bills { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.lp-bills th { text-align: left; font-weight: 500; color: var(--ink-soft); padding: 0.2rem 0.5rem; }
+.lp-bills td { padding: 0.28rem 0.5rem; white-space: nowrap; }
+.lp-bills td:nth-child(2) { width: 100%; }
+.lp-bills tr.on td { background: var(--accent-soft); }
+.lp-track { display: flex; align-items: center; height: 1.2rem; }
+.lp-mistakes, .lp-leaves { height: 100%; flex: none; }
+.lp-mistakes { background: var(--bad); } .lp-leaves { background: var(--accent); }
+.lp-total { padding-left: 0.5rem; }
+@media (max-width: 44rem) { .lp-tag { display: none; } }
+/* on a slide: the tree on the left, the decision on the right */
+@media (min-width: 60rem) {
+  .slide .pw { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.4rem; align-items: start; }
+  .slide .lt-branches, .slide .lt-verdict { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .slide .lt-hundred span { height: 0.5rem; }
+}
+/* the sixty days behind the small tree */
+.st-pick { cursor: pointer; outline: none; }
+.st-pick:hover .st-box, .st-pick:focus-visible .st-box { stroke: var(--accent); stroke-width: 3.5; }
+.pd-here { margin: 0.4rem 0; }
+.pd-scroll { max-height: 17rem; overflow-y: auto; }
+.pd-table thead th { position: sticky; top: 0; background: var(--surface); }
+.pd-table td.fixed { font-weight: 600; background: var(--accent-soft); }
+@media (max-width: 30rem) { table.pd-table th, table.pd-table td { padding: 0.15rem 0.2rem; font-size: 0.74rem; } }
+/* AdaBoost on the fourteen days */
+.bd-question { width: fit-content; margin: 0 auto 0.6rem; padding: 0.35rem 1rem; border: 2px solid var(--ink-soft); border-radius: 8px; }
+.bd-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+.bd-branch { padding: 0.5rem 0.7rem; border: 2px solid var(--line); border-radius: 12px; }
+.bd-branch.yes { border-color: var(--path); } .bd-branch.no { border-color: var(--bad); }
+.bd-branch p { margin: 0 0 0.3rem; text-align: center; }
+.bd-balls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 0.3rem; }
+.bd-slot { display: grid; justify-items: center; align-content: end; width: 3.2rem; height: 4.7rem; }
+.bd-ball { display: grid; place-items: center; border-radius: 50%; font-size: 0.78rem; font-weight: 700; color: var(--surface); transition: width 0.5s, height 0.5s; }
+.bd-ball.yes { background: var(--path); } .bd-ball.no { background: var(--bad); }
+.bd-ball.wrong { outline: 3px solid var(--current); outline-offset: 1px; }
+.bd-id { margin-top: 0.2rem; font-size: 0.72rem; color: var(--ink-soft); white-space: nowrap; }
+.bd-id b { color: var(--bad); }
+.bd-weight { display: flex; align-items: center; gap: 0.7rem; margin: 0.8rem 0 0.5rem; font-size: 0.88rem; }
+.bd-track { position: relative; flex: 1; max-width: 22rem; height: 0.8rem; border-radius: 4px; background: var(--line); overflow: hidden; }
+.bd-track span { position: absolute; inset: 0 auto 0 0; background: var(--current); transition: width 0.5s; }
+.bd-text { margin: 0.4rem 0; min-height: 3.2em; }
+.bd-votes tr.miss td { background: rgba(224, 161, 43, 0.14); }
+.bd-votes th span { font-weight: 400; font-size: 0.75rem; }
+.bd-really { white-space: nowrap; }
+.slide .bd-text { min-height: 0; }
+.slide .bd-weight { margin: 0.5rem 0 0.3rem; }
+@media (prefers-reduced-motion: reduce) { .bd-ball, .bd-track span { transition: none; } }
+@media (max-width: 30rem) { .bd-slot { width: 2.8rem; } table.bd-votes th, table.bd-votes td { padding: 0.15rem 0.2rem; font-size: 0.72rem; } }
+/* a random forest on the fourteen days */
+.fd-votes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; max-width: 34rem; }
+.fd-vote { display: grid; justify-items: center; padding: 0.25rem; border: 2px solid var(--line); border-radius: 10px; background: none; color: var(--ink-soft); font: inherit; font-size: 0.8rem; cursor: pointer; }
+.fd-vote:disabled { opacity: 0.5; cursor: default; }
+.fd-vote b { font-size: 1rem; }
+.fd-vote.yes b { color: var(--path); } .fd-vote.no b { color: var(--bad); }
+.fd-vote[aria-pressed='true'] { border-color: var(--current); color: var(--ink); }
+.fd-step { margin: 0.9rem 0 0.35rem; }
+.fd-days { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 0.3rem; max-width: 44rem; }
+.fd-day { display: grid; justify-items: center; font-size: 0.75rem; line-height: 1.5; }
+.fd-day.out { opacity: 0.3; }
+.small-tree.fd-tree { max-width: 44rem; }
+.st-edge.fd-path { stroke: var(--current); stroke-width: 3.5; }
+.fd-on { padding: 0 0.3rem; border-radius: 4px; background: rgba(224, 161, 43, 0.22); }
+.fd-bar { display: flex; max-width: 34rem; border-radius: 6px; overflow: hidden; font-size: 0.8rem; font-weight: 700; color: var(--surface); }
+.fd-bar span { flex: 1 1 0; padding: 0.15rem 0; text-align: center; }
+.fd-bar .yes { background: var(--path); } .fd-bar .no { background: var(--bad); }
+@media (min-width: 60rem) {
+  .slide .fd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto 1fr; column-gap: 1.6rem; }
+  .slide .fd-a { grid-area: 1 / 1; }
+  .slide .fd-c { grid-area: 2 / 1; }
+  .slide .fd-b { grid-area: 1 / 2 / 3 / 3; }
+}
+.slide .fd-step { margin: 0.45rem 0 0.2rem; }
+@media (max-width: 44rem) { .fd-days { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+/* pre-pruning: the full tree, with the branches a limit stopped as ghosts */
+.gl-knobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem 1.4rem; font-size: 0.88rem; }
+.gl-knobs label { display: grid; gap: 0.2rem; align-content: space-between; }
+.gl-knobs input { width: 100%; }
+.gl-presets { align-items: center; margin: 0.5rem 0 0.8rem; }
+.small-tree.gl-tree { max-width: none; }
+.gl-tree text { transition: none; }
+.gl-ghost { opacity: 0.16; }
+.gl-badge { fill: var(--current); }
+.small-tree .gl-letter { font-size: 12px; font-weight: 700; fill: #1b1d21; }
+.gl-tag { margin-left: 0.4rem; padding: 0 0.4rem; border-radius: 8px; background: var(--current); color: #1b1d21; font-size: 0.75rem; font-weight: 700; }
+.slide .small-tree.gl-tree { max-height: 46vh; }
+.gl-list { display: none; }
+@media (max-width: 44rem) {
+  .gl-knobs { grid-template-columns: minmax(0, 1fr); }
+  .small-tree.gl-tree, .gl-faded { display: none; }
+  .gl-list { display: block; margin: 0.4rem 0; padding: 0; list-style: none; font-size: 0.88rem; line-height: 1.7; }
+  .gl-list ul { margin: 0; padding-left: 1rem; list-style: none; border-left: 1px solid var(--line); }
+}
 /* pseudocode, set like the book's figures. Plain block layout and gradients only, so Safari and Chrome agree. */
 .algo { --algo-step: 1.3em; margin: 1.2rem 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .algo-sig { padding: 0.55rem 0.9rem; border-bottom: 1px solid var(--line); background: var(--accent-soft); font-size: 0.95rem; }

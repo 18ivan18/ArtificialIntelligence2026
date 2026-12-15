@@ -9,11 +9,13 @@ import ClassifyDay from '../components/ClassifyDay';
 import Id3Trace from '../components/Id3Trace';
 import EntropyExplorer from '../components/EntropyExplorer';
 import ThresholdSweep from '../components/ThresholdSweep';
-import TreeRegions from '../components/TreeRegions';
-import PrePruning from '../components/PrePruning';
-import PostPruneTrace from '../components/PostPruneTrace';
-import CostComplexity from '../components/CostComplexity';
-import AdaBoostTrace from '../components/AdaBoostTrace';
+import GrowLimits from '../components/GrowLimits';
+import ReducedError from '../components/ReducedError';
+import LuckTest from '../components/LuckTest';
+import LeafPrice from '../components/LeafPrice';
+import BoostDays from '../components/BoostDays';
+import ForestDays from '../components/ForestDays';
+import PruneDays from '../components/PruneDays';
 import { XorGains } from '../components/XorGains';
 import { TreeRules } from '../components/TreeRules';
 import { TreeFamily } from '../components/TreeFamily';
@@ -173,46 +175,50 @@ a leaf returns the mean of its examples. **CART** (classification and regression
 
 ## Overfitting
 
-A tree grown until every leaf is pure fits the training data perfectly. On the breast-cancer data in
-the notebook:
-
-| max depth | leaves | train | cross-validated | test |
-| ---: | ---: | ---: | ---: | ---: |
-| 1 | 2 | 0.9209 | 0.8790 | 0.9123 |
-| 4 | 11 | 0.9912 | **0.9295** | 0.9474 |
-| 8 | 17 | **1.0000** | 0.9209 | 0.9298 |
-| none | 17 | **1.0000** | 0.9209 | 0.9298 |
-
-Training accuracy climbs to 1.0000 while cross-validated accuracy peaks at depth 4 and then falls.
-The same thing, drawn: two features, the true classes are a circle, and 12% of the labels are
-flipped. Push the depth up and watch the tree carve out single noisy points.
-
-<TreeRegions client:visible />
+A tree grown until every leaf is pure fits the training data perfectly, but its last splits describe
+accidents of those particular examples, not the pattern behind them. On the notebook's breast-cancer
+data, the full tree gets every training example right, yet a tree stopped at depth 4 does better in
+cross-validation: 93% against 92%.
 
 There are two defences, and the homework asks for at least one of each: stop the tree growing
-(**pre-pruning**), or grow it fully and cut it back (**post-pruning**). The widgets below all use this
-circle data.
+(**pre-pruning**), or grow it fully and cut it back (**post-pruning**).
 
 ## Pruning
 
+Fourteen days are too few to show pruning: their tree has only pure leaves of two to four days. So
+here is a larger example, **60 days invented for this page** in the same style, with `temperature`
+simply warm or cool. The drawing is one tree ID3 can grow from them, kept small by a limit explained
+just below. Click any box to see exactly which days reach it, and check the counts yourself:
+
+<PruneDays client:visible />
+
 ### Pre-pruning: stopping early
 
-Add base cases to the builder, each a constant chosen up front:
+Left alone, ID3 keeps splitting these 60 days until it has **16 leaves**, some holding a single day.
+On the 22 new days, which it has not seen, that tree gets 17 right. Stopped after
+two levels of questions, it has only 6 leaves and still gets 17 right: the other ten bought nothing.
 
-- **N, maximum depth.** Do not split below depth $N$.
-- **K, minimum examples.** Do not split a node holding fewer than $K$ examples. This stops the tree
-  carving out a leaf for a single flipped label.
+Pre-pruning stops the growth early. It adds a base case to the algorithm, with a constant you choose
+in advance:
+
+- **N, maximum depth.** Do not split below level $N$.
+- **K, minimum examples.** Do not split a box holding fewer than $K$ examples.
 - **G, minimum information gain.** Do not split when the best gain is below $G$.
 
-The dashed leaves are the ones a limit stopped; the list says which limit.
+Move one limit at a time. A badge marks each box where growth stopped, and which limit stopped it:
 
-<PrePruning client:visible />
+<GrowLimits client:visible />
 
-Try each knob alone. $N$ and $K$ behave as expected. $G$ is the trap: the gain is measured *inside the
-node*, so a node of four points that separates one flipped label from three others gains 0.81 bits,
-while the root's best cut through the circle gains only 0.068. Raise $G$ to 0.07 and there is no tree
-at all. Ticking the weighted option multiplies each gain by the node's share of the examples (what
-scikit-learn's `min_impurity_decrease` does), and then the big cuts survive.
+$N$ and $K$ behave as expected; K = 18 gives the tree you clicked through above, which also
+has 6 leaves but not the same ones. **G is the
+trap.** The gain is measured *inside the box*, and tiny boxes are easy to tidy up: one box of only 3
+days gains 0.252 bits, while the root, which sorts all 60, gains 0.222. Set G to 0.23 and there is no
+tree at all. The cure is to multiply each gain by the box's share of the examples, as scikit-learn's
+`min_impurity_decrease` does. Tick that option with G around 0.04, and the big splits survive while
+the tiny ones go.
+
+With only 22 new days, a difference of one day between two settings means nothing. In the homework,
+choose the limits by cross-validation.
 
 Pre-pruning is cheap, because rejected nodes are never built. Its weakness is that it decides
 without knowing what lies below. XOR is the extreme case: neither attribute has any gain on its own,
@@ -225,45 +231,92 @@ out what the attributes carry together.
 
 ### Post-pruning: growing, then cutting back
 
-Grow the full tree, then work from the leaves upwards, replacing a subtree with a leaf labelled by its
-majority class whenever the subtree does not pay for itself.
+Grow the full tree first, then look at its splits one by one, from the bottom up, and ask of each:
+**keep this split, or replace it with a single leaf?** The leaf answers with the majority of the
+training days that reach it. The three methods below differ only in how they decide.
 
-**E, reduced-error pruning.** Hold out a validation set the tree was not grown on. Bottom-up, compare
-the validation accuracy of each subtree with that of a single leaf, and collapse when the leaf is no
-worse. It optimises exactly what you care about, at the cost of data that could have been used for
-growing.
+We start from the K = 18 tree rather than the full 16-leaf one, so that every step can be checked by
+hand. Look at its `temperature` split. It sends 3 of its 18 days to a leaf of their own,
+which says "no" because 2 of those 3 days were "no". Is that a pattern, or an accident?
 
-**X, χ² pruning.** Take a test whose branches are all leaves. If the attribute were irrelevant, each
-branch would show the parent's class proportions; measure the deviation from that:
+#### E, reduced-error pruning: does it help on new days?
+
+Keep some days aside before growing the tree, the **validation set**. Then let them judge: send them
+down the tree and count how many the split gets right, and how many a single leaf would. Ours are the
+22 new days from the start of this section, invented as well. Eight of them reach
+`temperature`. The split gets 5 of them right; a leaf that always says "yes" gets 6. The split made
+things worse, so it is cut.
+
+**The rule:** cut when the leaf gets at least as many validation examples right as the split. On a tie
+the leaf wins, because it is simpler. Judge every split yourself:
+
+<ReducedError client:visible />
+
+This measures directly what we care about, accuracy on unseen data. The price is that the validation
+days cannot be used to grow the tree.
+
+#### X, χ² pruning: could it be luck?
+
+Deal out 18 days at random into a pile of 15 and a pile of 3, and the two piles will rarely have
+exactly the same mix. So an uneven split alone proves nothing. The question is whether it is **more
+uneven than luck would make it**.
+
+If `temperature` did not matter, both branches would have the same mix as their parent, 13 yes to 5
+no. Compare that with what we got:
+
+| branch | expected yes / no | actual yes / no |
+| --- | :---: | :---: |
+| warm, 15 days | 10.8 / 4.2 | 12 / 3 |
+| cool, 3 days | 2.2 / 0.8 | 1 / 2 |
+
+Every cell is off by only about one day. Splits made by pure luck are at least this uneven about 10
+times in 100. We accept at most 5 in 100, so `temperature` is cut.
+
+**The rule:** cut when luck alone would produce a split this uneven more than 5 times in 100.
+Only splits whose branches are all leaves are judged; cutting one may make its parent the next.
+
+<LuckTest client:visible />
+
+To compute it, square each difference, divide by the expected count, and add them all up:
 
 $$
-\Delta = \sum_k \frac{(p_k - \hat p_k)^2}{\hat p_k} + \frac{(n_k - \hat n_k)^2}{\hat n_k}, \qquad \hat p_k = p \cdot \frac{p_k + n_k}{p + n},\quad \hat n_k = n \cdot \frac{p_k + n_k}{p + n}
+\Delta = \sum_{\text{cells}} \frac{(\text{actual} - \text{expected})^2}{\text{expected}}
+= \frac{1.17^2}{10.83} + \frac{1.17^2}{4.17} + \frac{1.17^2}{2.17} + \frac{1.17^2}{0.83} = 2.71
 $$
 
-Under that hypothesis $\Delta$ follows a $\chi^2$ distribution with $d-1$ degrees of freedom. If $\Delta$
-is below the critical value (3.841 for one degree of freedom at $\alpha = 0.05$), the split is no
-better than chance and is collapsed. No validation set is needed.
+Then look up the **critical value** in a $\chi^2$ table: 3.84 for two branches and a limit of 5 in 100
+($\alpha = 0.05$). In general use $d - 1$ degrees of freedom for $d$ branches. Below the critical value,
+cut. No validation set is needed, but the table is only reliable when the expected counts are about 5
+or more, so treat the verdict on very small nodes as rough.
 
-<PostPruneTrace client:visible />
+#### C, cost-complexity pruning: is it worth the price?
 
-In the reduced-error run most collapses are ties, and the rule prefers the simpler tree. The χ² test
-barely prunes here (44 leaves to 37): deep nodes hold so few examples that the $\chi^2$ approximation,
-which assumes about five expected examples per cell, is unreliable, and a stricter $\alpha$ is needed.
+Make every leaf cost something. A tree's bill is then its mistakes on the training data plus a price
+for each leaf, and we want the tree with the smallest bill. The `temperature` split adds one leaf and
+saves one mistake (4 wrong instead of 5), so once a leaf costs as much as one mistake, it has to go.
 
-**C, cost-complexity pruning.** Charge a penalty per leaf and minimise
-$R_\alpha(T) = R(T) + \alpha \cdot |\text{leaves}(T)|$, where $R(T)$ is the training error rate. For each
-test $t$ the **weakest-link** value
+**The rule:** raise the price slowly from zero. The split that saves the fewest mistakes per extra
+leaf goes first, then the next, until only the root is left. Move the price and watch:
+
+<LeafPrice client:visible />
+
+The price is called $\alpha$, and the bill is
 
 $$
-g(t) = \frac{R(t) - R(T_t)}{|\text{leaves}(T_t)| - 1}
+R_\alpha(T) = R(T) + \alpha \cdot |\text{leaves}(T)|
 $$
 
-is the error collapsing it adds per leaf it removes. Raising $\alpha$ from zero collapses the smallest
-$g$ first, then the next, giving a nested sequence of trees from the full tree down to the root.
-Choose $\alpha$ by cross-validation; the test set plays no part. (scikit-learn's `ccp_alpha` is the same
-procedure.)
+A split $t$ is cut when $\alpha$ reaches what it saves per extra leaf, where $R(t)$ counts the mistakes
+of a single leaf and $R(T_t)$ those of the whole branch:
 
-<CostComplexity client:visible />
+$$
+g(t) = \frac{R(t) - R(T_t)}{|\text{leaves}(T_t)| - 1}, \qquad g(\text{temperature}) = \frac{5 - 4}{2 - 1} = 1
+$$
+
+The training data cannot choose $\alpha$, because on it a bigger tree never looks worse. Choose the
+$\alpha$ that does best on held-out data, usually by cross-validation. Libraries measure mistakes as a
+share of all examples, so one mistake in 60 is $\alpha = 1/60$; scikit-learn's `ccp_alpha` follows the
+same procedure with impurity in place of mistakes.
 
 On the breast-cancer data, the α chosen this way prunes the tree from 17 leaves to 9 and raises test
 accuracy from 0.9298 to 0.9386: a smaller tree that is also a better one.
@@ -285,20 +338,51 @@ same data share mistakes, so every method below is a way of making them disagree
 
 - **Bagging.** Train each tree on $N$ examples sampled **with replacement**, and vote. It reduces
   variance, which is what an overfitting tree has too much of.
-- **Random forest** (the homework bonus). Bagging, plus at each split consider only a random subset of
-  the attributes, typically $\sqrt{n}$, so the trees differ more. Adding trees does not overfit.
+- **Random forest.** Bagging, with a second source of chance inside every tree.
 - **Boosting.** Train the members in sequence, each focused on what the previous ones got wrong.
+
+### Random forest
+
+Bagged trees are still too alike. If one attribute is much better than the rest, it becomes the root
+of almost every tree, and then they all make the same mistakes. A random forest, the bonus in the
+homework, hides some attributes so that the others get a turn:
+
+1. **Draw the days.** Each tree gets $N$ examples drawn with replacement: some come twice, and about a
+   third never come at all.
+2. **Grow a tree.** At every split, pick a few attributes at random, typically $\sqrt{n}$ of the $n$,
+   and take the best of *those*. With our 4 attributes that is 2. No pruning is needed.
+3. **Vote.** Every tree answers, and the majority wins.
+
+Grow a few trees on the fourteen days. The new day's path through each one is marked:
+
+<ForestDays client:visible />
+
+One such tree is usually weaker than a tree grown with care: it missed some days, and it could not
+always ask the best question. But the trees go wrong in *different* places, so the vote cancels many
+of the mistakes. On the notebook's breast-cancer data, one tree gets 92% in cross-validation and
+a forest of 100 gets 96%.
+
+Two useful facts. Adding trees does not overfit; the vote just settles down. And each tree can be
+tested on the days it never drew, which gives an estimate of accuracy without a separate validation
+set, the **out-of-bag** score.
+
+### AdaBoost
 
 **AdaBoost** keeps a weight per example, and its members are usually **decision stumps**, trees of
 depth one:
 
 <Pseudocode signature="function ADABOOST(examples, L, K) returns a hypothesis" lines={ADABOOST} label="AdaBoost" />
 
-On the circle data, each point is drawn as large as its weight:
+Here are three rounds on the fourteen days from the start of the page. Every day is a ball, and its
+size is its weight:
 
-<AdaBoostTrace client:visible />
+<BoostDays client:visible />
 
-A pile of straight cuts, each barely better than chance, composes into a curved boundary.
+No single question gets more than 10 of the 14 days right, but the three together get 12. Real
+ensembles do the same with a hundred stumps or more.
+
+### Other ensembles
+
 **Gradient boosting** fits each new tree to the errors of the ensemble so far; **XGBoost** is the
 widely used implementation. **Stacking** trains a second model on the predictions of several
 different ones.

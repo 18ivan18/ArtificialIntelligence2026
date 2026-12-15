@@ -6,11 +6,13 @@ import ClassifyDay from './ClassifyDay';
 import EntropyExplorer from './EntropyExplorer';
 import Id3Trace from './Id3Trace';
 import ThresholdSweep from './ThresholdSweep';
-import TreeRegions from './TreeRegions';
-import PrePruning from './PrePruning';
-import PostPruneTrace from './PostPruneTrace';
-import CostComplexity from './CostComplexity';
-import AdaBoostTrace from './AdaBoostTrace';
+import GrowLimits from './GrowLimits';
+import ReducedError from './ReducedError';
+import LuckTest from './LuckTest';
+import LeafPrice from './LeafPrice';
+import BoostDays from './BoostDays';
+import ForestDays from './ForestDays';
+import PruneDays from './PruneDays';
 import { XorGains } from './XorGains';
 import { TreeRules } from './TreeRules';
 import { TreeFamily } from './TreeFamily';
@@ -136,16 +138,27 @@ Gain(A)      = B(p/(p + n)) − Remainder(A)`}</code>
   {
     id: 'slide-overfitting',
     title: 'Overfitting',
+    content: (
+      <>
+        <p>A tree grown until every leaf is pure fits the training data perfectly, but its last splits describe accidents, not the pattern.</p>
+        <p>Breast cancer, cross-validated: the full tree 92%, a tree stopped at depth 4 <b>93%</b>.</p>
+        <p className="callout">Two defences: stop the tree growing (pre-pruning), or grow it fully and cut it back (post-pruning).</p>
+      </>
+    ),
+  },
+  {
+    id: 'slide-sixty',
+    title: 'A bigger example: sixty days',
     badge: 'Try it',
-    lede: 'Breast cancer: training accuracy reaches 1.0000, cross-validated accuracy peaks at depth 4 (0.9295) and falls. Here, a circle with 12% of the labels flipped: push the depth up.',
-    content: <TreeRegions />,
+    lede: 'Invented data in the style of the fourteen days. One tree ID3 can grow from them. Click a box to see its days.',
+    content: <PruneDays />,
   },
   {
     id: 'slide-prepruning',
     title: 'Pre-pruning: N, K, G',
     badge: 'Try it',
-    lede: 'N maximum depth, K minimum examples to split, G minimum gain. G is the trap: measured inside the node, a four-point node gains 0.81 bits while the root’s best cut gains 0.068.',
-    content: <PrePruning />,
+    lede: 'Without limits, 16 leaves. N caps the depth, K the size of a box, G the gain. G is the trap: a 3-day box gains 0.252 bits, the root only 0.222.',
+    content: <GrowLimits />,
   },
   {
     id: 'slide-xor',
@@ -159,34 +172,38 @@ Gain(A)      = B(p/(p + n)) − Remainder(A)`}</code>
   },
   {
     id: 'slide-postpruning',
-    title: 'Post-pruning: E and X',
-    badge: 'Try it',
-    lede: 'Reduced-error: collapse when a leaf is no worse on a validation set. χ²: collapse when Δ is below the critical value, 3.841 for one degree of freedom at α = 0.05.',
-    content: <PostPruneTrace />,
-  },
-  {
-    id: 'slide-chi2',
-    title: 'The χ² test',
+    title: 'Post-pruning: keep the split, or cut it?',
     content: (
       <>
-        <pre>
-          <code>{`p̂ₖ = p · (pₖ + nₖ)/(p + n)        n̂ₖ = n · (pₖ + nₖ)/(p + n)        expected, if A were irrelevant
-
-Δ = Σₖ (pₖ − p̂ₖ)²/p̂ₖ + (nₖ − n̂ₖ)²/n̂ₖ    ~ χ² with d − 1 degrees of freedom`}</code>
-        </pre>
-        <ul>
-          <li>Δ small: the branches look like the parent, the split is noise, collapse it.</li>
-          <li>No validation set needed. But deep nodes hold few examples, and the approximation wants about five per cell.</li>
-        </ul>
+        <p>Grow the full tree, then judge its splits from the bottom up. Three methods, one decision, three different questions:</p>
+        <div className="sl-cols sl-cols-3">
+          <div className="sl-card"><h3>E · Reduced-error</h3><p>Does it help on new days?</p></div>
+          <div className="sl-card"><h3>X · χ²</h3><p>Could it be luck?</p></div>
+          <div className="sl-card"><h3>C · Cost-complexity</h3><p>Is it worth the price of its leaves?</p></div>
+        </div>
       </>
     ),
   },
   {
-    id: 'slide-ccp',
-    title: 'Post-pruning: C, cost-complexity',
+    id: 'slide-reduced',
+    title: 'E: does it help on new days?',
     badge: 'Try it',
-    lede: 'Minimise R(T) + α·|leaves|. Raising α collapses the weakest link g(t) first, giving a nested sequence of trees; choose α by cross-validation.',
-    content: <CostComplexity />,
+    lede: 'Cut when a single leaf gets at least as many validation days right as the split.',
+    content: <ReducedError />,
+  },
+  {
+    id: 'slide-chi2',
+    title: 'X: could it be luck?',
+    badge: 'Try it',
+    lede: 'Cut when luck alone would make a split this uneven more than 5 times in 100.',
+    content: <LuckTest />,
+  },
+  {
+    id: 'slide-ccp',
+    title: 'C: is it worth the price?',
+    badge: 'Try it',
+    lede: 'Bill = mistakes + price × leaves. Raise the price, and the split that saves the least goes first.',
+    content: <LeafPrice />,
   },
   {
     id: 'slide-which',
@@ -221,16 +238,23 @@ Gain(A)      = B(p/(p + n)) − Remainder(A)`}</code>
     ),
   },
   {
+    id: 'slide-forest',
+    title: 'Random forest',
+    badge: 'Try it',
+    lede: 'Two sources of chance make the trees disagree: the days each tree draws, and the attributes each box is offered.',
+    content: <ForestDays />,
+  },
+  {
     id: 'slide-adaboost',
     title: 'AdaBoost',
     content: <Pseudocode signature="function ADABOOST(examples, L, K) returns a hypothesis" lines={ADABOOST} />,
   },
   {
     id: 'slide-adaboost-trace',
-    title: 'Stumps, reweighted',
+    title: 'Three one-question trees',
     badge: 'Try it',
-    lede: 'Each point is drawn as large as its weight. A pile of straight cuts, each barely better than chance, composes into a curve.',
-    content: <AdaBoostTrace />,
+    lede: 'The fourteen days again. A bigger ball counts more; the mistakes grow, so the next tree cares about them.',
+    content: <BoostDays />,
   },
   {
     id: 'slide-homework',
